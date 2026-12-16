@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2f0e8">
-  <meta name="description" content="Kimi Antonelli — 2026 Mercedes-AMG PETRONAS Formula One driver.">
-  <title>Kimi Antonelli — Official-style Fan Concept</title>
+  <meta property="og:title" content="Kimi Antonelli — 2026 Fan Concept">
+  <meta property="og:description" content="A cinematic motorsport fan concept built around Kimi Antonelli and his 2026 helmet.">
+  <meta property="og:type" content="website">
+  <meta name="description" content="An interactive, cinematic fan-made website concept for Kimi Antonelli.">
+  <title>Kimi Antonelli — 2026 Fan Concept</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -100,7 +103,7 @@
     .hero-index strong { display: block; font: 800 clamp(35px, 5vw, 64px)/.9 var(--display); letter-spacing: -.04em; }
     .hero-index span { color: var(--muted); font: 700 9px var(--body); letter-spacing: .16em; }
     .helmet-sticker { position: absolute; z-index: 5; right: 5%; bottom: 18%; width: clamp(115px, 15vw, 205px); transform: rotate(8deg); animation: float 6s ease-in-out infinite; filter: drop-shadow(0 16px 18px rgba(0,0,0,.12)); }
-    .helmet-sticker img { width: 100%; mix-blend-mode: multiply; border-radius: 50%; }
+    .helmet-sticker img { width: 100%; mix-blend-mode: multiply; border-radius: 0; filter: drop-shadow(0 8px 12px rgba(0,0,0,.12)); }
     @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
     .cursor-note { position: absolute; top: 48%; left: 5%; z-index: 5; display: flex; gap: 9px; align-items: center; font-size: 8px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; transform: rotate(-90deg) translateX(-50%); transform-origin: left; color: var(--muted); }
     .cursor-note:before { content: ""; width: 26px; height: 1px; background: var(--muted); }
@@ -153,7 +156,7 @@
     .helmet-modal { position: fixed; inset: 0; z-index: 70; background: rgba(13,15,13,.94); display: none; place-items: center; padding: 24px; }
     .helmet-modal.open { display: grid; }
     .modal-content { max-width: 850px; width: 100%; display: grid; grid-template-columns: 1.1fr .9fr; gap: 30px; align-items: center; position: relative; }
-    .modal-content img { background: #f2f0e8; border-radius: 4px; }
+    .modal-content img { background: radial-gradient(circle, rgba(98,226,210,.12), transparent 70%); border-radius: 4px; object-fit: contain; max-height: min(72vh, 560px); }
     .modal-content h3 { margin: 0 0 14px; font: 800 clamp(38px, 6vw, 72px)/.86 var(--display); text-transform: uppercase; }
     .modal-content p { color: #b2b4aa; line-height: 1.7; font-size: 13px; }
     .modal-close { position: absolute; right: 0; top: -50px; border: 1px solid #777; background: transparent; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 19px; }
@@ -233,11 +236,11 @@
   <div class="noise"></div>
   <div class="custom-cursor" id="customCursor"></div>
 
-  <div class="intro-loader" id="introLoader" role="dialog" aria-modal="true" aria-label="Kimi Antonelli introduction">
+  <div class="intro-loader" id="introLoader" role="dialog" aria-modal="true" aria-labelledby="introTitle">
     <div class="loader-top"><span>Andrea Kimi Antonelli</span><span>Mercedes-AMG PETRONAS</span></div>
     <div class="loader-center">
       <small>Driver number / 12 · Season 2026</small>
-      <strong>KIMI<span>12</span></strong>
+      <strong id="introTitle">KIMI<span>12</span></strong>
       <button class="load-button" id="loadButton">Load Antonelli <span>↗</span></button>
       <div class="loader-track"><i id="loaderProgress"></i></div>
     </div>
@@ -294,7 +297,7 @@
         <img class="hero-photo distorted" src="assets/kimi-hero.webp" data-fallback="https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/A/ANDANT01_Andrea%20Kimi_Antonelli/andant01.png" alt="" aria-hidden="true">
       </div>
       <a class="helmet-sticker" href="#helmets" aria-label="Explore Kimi's 2026 helmet">
-        <img src="assets/kimi-helmet-2026.png" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1200" alt="Kimi Antonelli 2026 helmet, front view">
+        <img src="assets/kimi-helmet-2026.webp" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1200" alt="Kimi Antonelli 2026 helmet, front view">
       </a>
       <div class="hero-copy">
         <div class="eyebrow">A new chapter / 2026</div>
@@ -364,7 +367,7 @@
           <button class="helmet-detail" id="helmetOpen">View helmet details <span>↗</span></button>
         </div>
         <div class="helmet-showcase reveal" id="helmetShowcase" role="button" tabindex="0" aria-label="Open 2026 helmet details">
-          <img class="helmet-product" src="assets/kimi-helmet-2026.png" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Kimi Antonelli 2026 helmet front view">
+          <img class="helmet-product" src="assets/kimi-helmet-2026.webp" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Kimi Antonelli 2026 helmet front view">
           <div class="helmet-caption"><strong>12 / 2026</strong> Kimi Antonelli · Sparks<br>Mercedes-AMG PETRONAS</div>
         </div>
       </div>
@@ -390,7 +393,7 @@
   <div class="helmet-modal" id="helmetModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="helmetModalTitle">
     <div class="modal-content">
       <button class="modal-close" id="helmetClose" aria-label="Close details">×</button>
-      <img src="assets/kimi-helmet-2026.png" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Kimi Antonelli 2026 helmet front view">
+      <img src="assets/kimi-helmet-2026.webp" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Kimi Antonelli 2026 helmet front view">
       <div>
         <div class="eyebrow">Mercedes-AMG PETRONAS / 2026</div>
         <h3 id="helmetModalTitle">Kimi&#39;s<br>2026 helmet.</h3>
@@ -407,36 +410,37 @@
       const introLoader = document.getElementById('introLoader');
       const loadButton = document.getElementById('loadButton');
       const loaderProgress = document.getElementById('loaderProgress');
-      // Prefer the images supplied for this project; use remote references only as fallback.
+      const hero = document.getElementById('heroVisual');
+      // Prefer project-local photos; only use a remote image as a recovery fallback.
+      function handleImageError(img) {
+        if (img.dataset.fallbackUsed !== 'true' && img.dataset.fallback) {
+          img.dataset.fallbackUsed = 'true';
+          img.src = img.dataset.fallback;
+          return;
+        }
+        img.style.display = 'none';
+        if (img.classList.contains('hero-photo')) {
+          hero.style.background = 'linear-gradient(135deg, rgba(98,226,210,.25), transparent 60%)';
+        }
+      }
       document.querySelectorAll('img[data-fallback]').forEach(function (img) {
-        img.addEventListener('error', function () {
-          if (img.dataset.fallbackUsed !== 'true' && img.dataset.fallback) {
-            img.dataset.fallbackUsed = 'true';
-            img.src = img.dataset.fallback;
-            return;
-          }
-          img.style.display = 'none';
-          if (img.classList.contains('hero-photo')) {
-            hero.style.background = 'linear-gradient(135deg, rgba(98,226,210,.25), transparent 60%)';
-          }
-        });
+        img.addEventListener('error', function () { handleImageError(img); });
+        if (img.complete && img.naturalWidth === 0) handleImageError(img);
       });
 
-      const hero = document.getElementById('heroVisual');
       const distorted = hero.querySelector('.distorted');
       const menuToggle = document.getElementById('menuToggle');
       const menuPanel = document.getElementById('menuPanel');
       const cursor = document.getElementById('customCursor');
-      const heroImage = hero.querySelector('.hero-photo:not(.distorted)');
       const modal = document.getElementById('helmetModal');
       const heroLock = document.getElementById('heroLock');
       const displacement = document.querySelector('#liquid feDisplacementMap');
       const turbulence = document.querySelector('#liquid feTurbulence');
       let locked = false;
-      let lastX = 50;
-      let lastY = 50;
       let pointerX = 0;
       let pointerY = 0;
+      let pointerReady = false;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let targetDisplacement = 18;
       let currentDisplacement = 18;
       let effectFrame = 0;
@@ -444,21 +448,25 @@
 
       function animateLiquid() {
         currentDisplacement += (targetDisplacement - currentDisplacement) * .18;
-        displacement.setAttribute('scale', currentDisplacement.toFixed(1));
+        if (displacement) displacement.setAttribute('scale', currentDisplacement.toFixed(1));
         const wave = performance.now() * .00035;
         const fx = (0.011 + Math.sin(wave) * .0018).toFixed(4);
         const fy = (0.024 + Math.cos(wave * .8) * .003).toFixed(4);
-        turbulence.setAttribute('baseFrequency', fx + ' ' + fy);
+        if (turbulence) turbulence.setAttribute('baseFrequency', fx + ' ' + fy);
         if (hero.classList.contains('is-active') || Math.abs(targetDisplacement - currentDisplacement) > .25) {
           effectFrame = requestAnimationFrame(animateLiquid);
         } else {
           currentDisplacement = 18;
-          displacement.setAttribute('scale', '18');
-          turbulence.setAttribute('baseFrequency', '.012 .025');
+          if (displacement) displacement.setAttribute('scale', '18');
+          if (turbulence) turbulence.setAttribute('baseFrequency', '.012 .025');
           effectFrame = 0;
         }
       }
       function startLiquid() {
+        if (reducedMotion) {
+          if (displacement) displacement.setAttribute('scale', locked ? '22' : '0');
+          return;
+        }
         if (!effectFrame) effectFrame = requestAnimationFrame(animateLiquid);
       }
       function setHeroLock(nextState) {
@@ -500,13 +508,13 @@
         const rect = hero.getBoundingClientRect();
         const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
         const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-        lastX = x; lastY = y;
         hero.style.setProperty('--mx', x + '%');
         hero.style.setProperty('--my', y + '%');
         distorted.style.clipPath = 'circle(19% at ' + x + '% ' + y + '%)';
       }
       hero.addEventListener('pointermove', function (event) {
         if (event.pointerType === 'touch' || locked) return;
+        if (!pointerReady) { pointerX = event.clientX; pointerY = event.clientY; pointerReady = true; }
         const dx = event.clientX - pointerX;
         const dy = event.clientY - pointerY;
         const speed = Math.min(1, Math.hypot(dx, dy) / 70);
@@ -524,6 +532,7 @@
         document.querySelector('.helmet-sticker').style.rotate = (8 + px * 7).toFixed(1) + 'deg';
       });
       hero.addEventListener('pointerleave', function () {
+        pointerReady = false;
         if (!locked) {
           hero.classList.remove('is-active');
           targetDisplacement = 0;
@@ -624,6 +633,7 @@
         helmetClose.focus();
       }
       function closeHelmet() {
+        if (!modal.classList.contains('open')) return;
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
@@ -645,6 +655,15 @@
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openHelmet(); }
       });
       helmetOpen.addEventListener('click', openHelmet);
+      modal.addEventListener('keydown', function (event) {
+        if (event.key !== 'Tab') return;
+        const focusable = Array.from(modal.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      });
       helmetClose.addEventListener('click', closeHelmet);
       modal.addEventListener('click', function (event) { if (event.target === modal) closeHelmet(); });
       document.addEventListener('keydown', function (event) {
