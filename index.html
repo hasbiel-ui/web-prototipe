@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f0e8">
+  <meta name="description" content="Kimi Antonelli — 2026 Mercedes-AMG PETRONAS Formula One driver.">
+  <title>Kimi Antonelli — Official-style Fan Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f2f0e8;
+      --ink: #181a17;
+      --muted: #77786e;
+      --line: rgba(24,26,23,.14);
+      --lime: #d9ff32;
+      --teal: #62e2d2;
+      --page-pad: clamp(20px, 4vw, 64px);
+      --display: "Barlow Condensed", Impact, sans-serif;
+      --body: "DM Sans", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); overflow-x: hidden; }
+    body.menu-open { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; font: inherit; }
+    img { display: block; max-width: 100%; }
+    ::selection { background: var(--lime); color: var(--ink); }
+    .noise { position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: .045; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"); }
+    .site-header { height: 82px; padding: 0 var(--page-pad); position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid transparent; transition: background .35s, border-color .35s; }
+    .site-header.scrolled { background: rgba(242,240,232,.9); backdrop-filter: blur(16px); border-color: var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .16em; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; font: 800 15px var(--display); letter-spacing: -.06em; }
+    .brand-name { line-height: 1.05; }
+    .brand-name small { display: block; color: var(--muted); font-size: 8px; letter-spacing: .2em; margin-top: 5px; }
+    .header-nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
+    .header-nav a, .header-side { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .header-nav a { position: relative; padding: 8px 0; }
+    .header-nav a:after { content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 2px; background: var(--ink); transition: width .25s; }
+    .header-nav a:hover:after, .header-nav a.active:after { width: 100%; }
+    .header-side { display: flex; align-items: center; gap: 18px; }
+    .season-tag { color: var(--muted); }
+    .menu-toggle { width: 42px; height: 42px; background: var(--lime); border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; transition: transform .25s; }
+    .menu-toggle:hover { transform: rotate(12deg) scale(1.06); }
+    .menu-icon, .menu-icon:before, .menu-icon:after { width: 15px; height: 1.5px; background: var(--ink); display: block; position: relative; transition: .25s; }
+    .menu-icon:before, .menu-icon:after { content: ""; position: absolute; left: 0; }
+    .menu-icon:before { top: -5px; }
+    .menu-icon:after { top: 5px; }
+    .menu-toggle[aria-expanded="true"] .menu-icon { background: transparent; }
+    .menu-toggle[aria-expanded="true"] .menu-icon:before { top: 0; transform: rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] .menu-icon:after { top: 0; transform: rotate(-45deg); }
+    .menu-panel { position: fixed; z-index: 35; inset: 0; background: var(--ink); color: var(--paper); padding: 110px var(--page-pad) 50px; display: flex; flex-direction: column; justify-content: center; clip-path: inset(0 0 100% 0); transition: clip-path .65s cubic-bezier(.7,0,.2,1); }
+    .menu-panel.open { clip-path: inset(0 0 0 0); }
+    .menu-panel a { font: 800 clamp(48px, 9vw, 110px)/.88 var(--display); text-transform: uppercase; letter-spacing: -.035em; width: fit-content; transition: color .2s, transform .3s; }
+    .menu-panel a:hover { color: var(--lime); transform: translateX(12px); }
+    .menu-footer { margin-top: auto; display: flex; justify-content: space-between; color: #a5a69d; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+    .hero { min-height: 850px; height: 100svh; max-height: 1100px; position: relative; padding: 140px var(--page-pad) 56px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+    .contours { position: absolute; inset: -7% -5%; opacity: .38; pointer-events: none; background-size: cover; background-position: center; }
+    .hero-topline { position: absolute; top: 122px; left: var(--page-pad); right: var(--page-pad); display: flex; justify-content: space-between; align-items: center; z-index: 3; font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .hero-topline .status { display: flex; align-items: center; gap: 9px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #55c9a9; box-shadow: 0 0 0 4px rgba(85,201,169,.15); }
+    .hero-title { position: relative; z-index: 2; margin: 75px 0 0 -7px; font: 900 clamp(108px, 18vw, 260px)/.73 var(--display); letter-spacing: -.055em; text-transform: uppercase; pointer-events: none; }
+    .hero-title span { display: block; }
+    .hero-title .second { margin-left: 9vw; color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+    .hero-visual { position: absolute; z-index: 2; width: min(55vw, 760px); height: 78%; right: 10%; bottom: 0; display: flex; align-items: flex-end; justify-content: center; isolation: isolate; }
+    .hero-photo { position: absolute; height: 100%; width: 100%; object-fit: contain; object-position: center bottom; mix-blend-mode: multiply; user-select: none; pointer-events: none; }
+    .hero-photo.distorted { clip-path: circle(0 at var(--mx,50%) var(--my,50%)); filter: url(#liquid); opacity: 0; transition: opacity .22s ease; }
+    .hero-visual.is-active .hero-photo.distorted { opacity: 1; }
+    .hero-visual.locked .hero-photo.distorted { opacity: 1; }
+    .hero-visual:after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--paper) 0%, transparent 22%, transparent 82%, var(--paper) 100%); opacity: .22; }
+    .hero-copy { position: absolute; z-index: 4; bottom: 72px; left: var(--page-pad); width: min(280px, 28vw); }
+    .hero-copy .eyebrow { font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .hero-copy p { font-size: 13px; line-height: 1.65; max-width: 260px; color: #55574f; }
+    .hero-copy .cta-line { display: flex; align-items: center; gap: 12px; margin-top: 22px; font-size: 9px; letter-spacing: .15em; font-weight: 700; text-transform: uppercase; }
+    .round-arrow { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--lime); font-size: 16px; transition: transform .25s; }
+    .cta-line:hover .round-arrow { transform: translateX(5px); }
+    .hero-index { position: absolute; bottom: 72px; right: var(--page-pad); z-index: 4; text-align: right; font: 700 10px var(--display); letter-spacing: .16em; }
+    .hero-index strong { display: block; font: 800 clamp(35px, 5vw, 64px)/.9 var(--display); letter-spacing: -.04em; }
+    .hero-index span { color: var(--muted); font: 700 9px var(--body); letter-spacing: .16em; }
+    .helmet-sticker { position: absolute; z-index: 5; right: 5%; bottom: 18%; width: clamp(115px, 15vw, 205px); transform: rotate(8deg); animation: float 6s ease-in-out infinite; filter: drop-shadow(0 16px 18px rgba(0,0,0,.12)); }
+    .helmet-sticker img { width: 100%; mix-blend-mode: multiply; border-radius: 50%; }
+    @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+    .cursor-note { position: absolute; top: 48%; left: 5%; z-index: 5; display: flex; gap: 9px; align-items: center; font-size: 8px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; transform: rotate(-90deg) translateX(-50%); transform-origin: left; color: var(--muted); }
+    .cursor-note:before { content: ""; width: 26px; height: 1px; background: var(--muted); }
+    .scroll-cue { position: absolute; right: var(--page-pad); top: 50%; z-index: 4; writing-mode: vertical-rl; font-size: 8px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .section { position: relative; padding: clamp(90px, 12vw, 170px) var(--page-pad); overflow: hidden; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: clamp(42px, 7vw, 84px); }
+    .eyebrow { font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .section-title { margin: 10px 0 0; font: 900 clamp(70px, 12vw, 160px)/.78 var(--display); letter-spacing: -.045em; text-transform: uppercase; }
+    .section-title .outlined { color: transparent; -webkit-text-stroke: 1px var(--ink); }
+    .section-note { max-width: 230px; margin: 0 0 4px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .story-band { background: var(--ink); color: var(--paper); padding: clamp(55px, 8vw, 100px) var(--page-pad); display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 8vw; }
+    .story-band .eyebrow { color: #a8aaa0; }
+    .story-label { font: 800 clamp(45px, 7vw, 88px)/.82 var(--display); text-transform: uppercase; letter-spacing: -.04em; }
+    .story-text { font: 500 clamp(19px, 2.6vw, 34px)/1.28 var(--body); max-width: 760px; letter-spacing: -.03em; }
+    .story-text em { color: var(--lime); font-style: normal; }
+    .track-section { background: var(--paper); }
+    .track-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; align-items: stretch; }
+    .track-card { position: relative; min-height: 560px; overflow: hidden; background: #d9d8d0; }
+    .track-card.secondary { min-height: 420px; margin-top: 100px; }
+    .track-card img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; transition: transform .9s cubic-bezier(.2,.7,.1,1); }
+    .track-card:hover img { transform: scale(1.055); }
+    .track-card:after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+    .card-info { position: absolute; z-index: 2; bottom: 26px; left: 28px; right: 28px; color: white; display: flex; justify-content: space-between; align-items: flex-end; }
+    .card-info small { display: block; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+    .card-info strong { display: block; margin-top: 8px; font: 800 clamp(32px, 4vw, 54px)/.9 var(--display); text-transform: uppercase; }
+    .card-arrow { border: 1px solid rgba(255,255,255,.75); width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; transition: background .25s, color .25s; }
+    .track-card:hover .card-arrow { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+    .offtrack { background: #e4e2d9; }
+    .offtrack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8vw; align-items: center; }
+    .offtrack-image { min-height: 560px; position: relative; overflow: hidden; background: #d1d0c7; }
+    .offtrack-image img { width: 100%; height: 100%; min-height: 560px; position: absolute; inset: 0; object-fit: cover; object-position: center 20%; mix-blend-mode: multiply; transition: transform .8s; }
+    .offtrack-image:hover img { transform: scale(1.035); }
+    .offtrack-copy .section-title { font-size: clamp(60px, 8vw, 112px); margin-bottom: 32px; }
+    .offtrack-copy p { max-width: 410px; font-size: 14px; line-height: 1.8; color: #64655d; }
+    .signature { margin-top: 42px; font: italic 28px Georgia, serif; color: #5f6259; }
+    .helmets { background: #191b18; color: var(--paper); }
+    .helmets .eyebrow, .helmets .section-note { color: #a4a69c; }
+    .helmets .section-title .outlined { -webkit-text-stroke-color: var(--paper); }
+    .helmet-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 7vw; align-items: center; }
+    .helmet-description { max-width: 370px; }
+    .helmet-description p { color: #a4a69c; font-size: 13px; line-height: 1.8; }
+    .helmet-detail { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 12px 16px; border: 1px solid rgba(255,255,255,.3); border-radius: 30px; background: transparent; color: var(--paper); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: background .25s, color .25s; }
+    .helmet-detail:hover { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+    .helmet-showcase { position: relative; min-height: 500px; display: grid; place-items: center; background: radial-gradient(circle at 50% 48%, rgba(98,226,210,.16), transparent 54%); cursor: pointer; perspective: 900px; }
+    .helmet-showcase:before { content: "12"; position: absolute; font: 900 clamp(200px, 35vw, 440px)/1 var(--display); color: rgba(255,255,255,.045); letter-spacing: -.08em; }
+    .helmet-product { position: relative; z-index: 1; width: min(78%, 600px); transform: rotate(-5deg) scale(1); transition: transform .5s cubic-bezier(.2,.7,.1,1); filter: drop-shadow(0 25px 25px rgba(0,0,0,.35)); }
+    .helmet-showcase:hover .helmet-product { transform: rotate(0deg) scale(1.045) translateY(-8px); }
+    .helmet-caption { position: absolute; bottom: 18px; right: 0; z-index: 2; text-align: right; font-size: 8px; line-height: 1.8; letter-spacing: .18em; text-transform: uppercase; color: #a4a69c; }
+    .helmet-caption strong { display: block; color: var(--paper); font: 800 30px/.9 var(--display); letter-spacing: 0; }
+    .helmet-modal { position: fixed; inset: 0; z-index: 70; background: rgba(13,15,13,.94); display: none; place-items: center; padding: 24px; }
+    .helmet-modal.open { display: grid; }
+    .modal-content { max-width: 850px; width: 100%; display: grid; grid-template-columns: 1.1fr .9fr; gap: 30px; align-items: center; position: relative; }
+    .modal-content img { background: #f2f0e8; border-radius: 4px; }
+    .modal-content h3 { margin: 0 0 14px; font: 800 clamp(38px, 6vw, 72px)/.86 var(--display); text-transform: uppercase; }
+    .modal-content p { color: #b2b4aa; line-height: 1.7; font-size: 13px; }
+    .modal-close { position: absolute; right: 0; top: -50px; border: 1px solid #777; background: transparent; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 19px; }
+    .footer { padding: 55px var(--page-pad) 28px; background: #10120f; color: var(--paper); }
+    .footer-top { display: flex; justify-content: space-between; gap: 30px; align-items: flex-end; padding-bottom: 58px; }
+    .footer-title { font: 900 clamp(56px, 11vw, 140px)/.75 var(--display); letter-spacing: -.05em; text-transform: uppercase; }
+    .footer-links { display: flex; gap: 24px; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #b2b4aa; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.16); padding-top: 18px; display: flex; justify-content: space-between; gap: 20px; color: #85877f; font-size: 8px; letter-spacing: .13em; text-transform: uppercase; }
+    .reveal { opacity: 0; transform: translateY(35px); transition: opacity .8s, transform .8s cubic-bezier(.2,.7,.1,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .custom-cursor { width: 18px; height: 18px; position: fixed; z-index: 90; pointer-events: none; border: 1px solid var(--ink); border-radius: 50%; transform: translate(-50%,-50%); mix-blend-mode: difference; transition: width .2s, height .2s, background .2s; display: none; }
+    .custom-cursor.hover { width: 46px; height: 46px; background: var(--lime); border-color: var(--lime); }
+    @media (pointer:fine) { .custom-cursor { display: block; } }
+    @media (max-width: 850px) {
+      .header-nav { display: none; }
+      .hero { min-height: 760px; height: 94svh; }
+      .hero-title { font-size: clamp(100px, 23vw, 190px); margin-top: 30px; }
+      .hero-visual { width: 76vw; height: 70%; right: 1%; }
+      .hero-copy { bottom: 42px; width: 40vw; }
+      .hero-index { bottom: 45px; }
+      .helmet-sticker { right: 2%; bottom: 23%; width: 125px; }
+      .track-grid { grid-template-columns: 1fr; }
+      .track-card, .track-card.secondary { min-height: 480px; margin-top: 0; }
+      .track-card.secondary { width: 75%; margin-left: auto; }
+      .offtrack-grid, .helmet-layout { grid-template-columns: 1fr; }
+      .offtrack-image, .offtrack-image img { min-height: 520px; }
+      .helmet-showcase { min-height: 410px; }
+      .story-band { grid-template-columns: 1fr; gap: 25px; }
+    }
+    @media (max-width: 560px) {
+      .site-header { height: 68px; }
+      .season-tag { display: none; }
+      .hero { min-height: 700px; height: 92svh; padding-top: 100px; }
+      .hero-topline { top: 92px; font-size: 7px; }
+      .hero-title { font-size: 24vw; margin: 50px 0 0 -4px; }
+      .hero-title .second { margin-left: 4vw; }
+      .hero-visual { width: 100vw; height: 63%; right: -9%; bottom: 96px; }
+      .hero-copy { bottom: 26px; left: var(--page-pad); width: 56%; }
+      .hero-copy p { font-size: 10px; margin: 8px 0; }
+      .hero-copy .cta-line { margin-top: 12px; font-size: 8px; }
+      .hero-index { bottom: 32px; right: var(--page-pad); }
+      .hero-index strong { font-size: 35px; }
+      .helmet-sticker { width: 90px; right: 3%; bottom: 29%; }
+      .cursor-note, .scroll-cue { display: none; }
+      .section-head { display: block; }
+      .section-note { margin-top: 25px; }
+      .section-title { font-size: 20vw; }
+      .track-card, .track-card.secondary { min-height: 390px; width: 100%; }
+      .offtrack-image, .offtrack-image img { min-height: 420px; }
+      .offtrack-copy .section-title { font-size: 17vw; }
+      .helmet-showcase { min-height: 320px; }
+      .helmet-product { width: 95%; }
+      .modal-content { grid-template-columns: 1fr; max-width: 460px; }
+      .modal-content img { max-height: 42vh; width: 100%; object-fit: contain; }
+      .modal-content h3 { font-size: 48px; }
+      .footer-top { display: block; }
+      .footer-links { margin-top: 32px; flex-wrap: wrap; }
+      .footer-bottom { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="liquid" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .025" numOctaves="2" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="19" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+  <div class="noise"></div>
+  <div class="custom-cursor" id="customCursor"></div>
+
+  <header class="site-header" id="header">
+    <a class="brand" href="#home" aria-label="Kimi Antonelli home">
+      <span class="brand-mark">KA</span>
+      <span class="brand-name">KIMI ANTONELLI<small>DRIVER · NUMBER 12</small></span>
+    </a>
+    <nav class="header-nav" aria-label="Main navigation">
+      <a href="#home" class="active">Home</a>
+      <a href="#on-track">On Track</a>
+      <a href="#off-track">Off Track</a>
+      <a href="#helmets">Helmets</a>
+    </nav>
+    <div class="header-side">
+      <span class="season-tag">SEASON / 2026</span>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><span class="menu-icon"></span></button>
+    </div>
+  </header>
+
+  <nav class="menu-panel" id="menuPanel" aria-label="Full screen menu">
+    <a href="#home">Home</a>
+    <a href="#on-track">On Track</a>
+    <a href="#off-track">Off Track</a>
+    <a href="#helmets">Helmets</a>
+    <div class="menu-footer"><span>Andrea Kimi Antonelli</span><span>Mercedes-AMG PETRONAS · #12</span></div>
+  </nav>
+
+  <main>
+    <section class="hero" id="home">
+      <svg class="contours" viewBox="0 0 1500 950" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#8d9085" stroke-width="1" opacity=".42">
+          <path d="M-60 230C100 100 170 360 320 250S540 40 690 160 910 430 1080 280 1300 60 1580 210"/>
+          <path d="M-80 260C90 130 190 390 340 280S560 70 710 190 930 460 1100 310 1320 90 1600 240"/>
+          <path d="M-100 300C70 170 210 430 360 320S580 110 730 230 950 500 1120 350 1340 130 1620 280"/>
+          <path d="M-120 340C50 210 230 470 380 360S600 150 750 270 970 540 1140 390 1360 170 1640 320"/>
+          <path d="M-140 380C30 250 250 510 400 400S620 190 770 310 990 580 1160 430 1380 210 1660 360"/>
+          <path d="M100 920C40 720 280 720 250 540S160 310 330 250 610 240 640 40"/>
+          <path d="M140 950C80 750 320 750 290 570S200 340 370 280 650 270 680 70"/>
+          <path d="M180 980C120 780 360 780 330 600S240 370 410 310 690 300 720 100"/>
+        </g>
+      </svg>
+      <div class="hero-topline">
+        <span class="status"><i class="status-dot"></i> Mercedes-AMG PETRONAS</span>
+        <span>2026 Formula One World Champion</span>
+      </div>
+      <div class="cursor-note">Move your cursor over the portrait</div>
+      <div class="hero-title" aria-label="Kimi Antonelli"><span>Kimi</span><span class="second">Antonelli</span></div>
+      <div class="hero-visual" id="heroVisual">
+        <img class="hero-photo" src="https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/A/ANDANT01_Andrea%20Kimi_Antonelli/andant01.png" alt="Kimi Antonelli in his Mercedes Formula One racing suit" fetchpriority="high">
+        <img class="hero-photo distorted" src="https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/A/ANDANT01_Andrea%20Kimi_Antonelli/andant01.png" alt="" aria-hidden="true">
+      </div>
+      <a class="helmet-sticker" href="#helmets" aria-label="Explore Kimi's 2026 helmet">
+        <img src="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1200" alt="Kimi Antonelli 2026 Sparks helmet replica">
+      </a>
+      <div class="hero-copy">
+        <div class="eyebrow">A new chapter / 2026</div>
+        <p>From the first karting laps to the highest level of motorsport. Every lap leaves a mark.</p>
+        <a class="cta-line" href="#on-track"><span class="round-arrow">↘</span> Explore the journey</a>
+      </div>
+      <div class="hero-index"><strong>#12</strong><span>Andrea Kimi Antonelli</span></div>
+      <div class="scroll-cue">Scroll to discover ↓</div>
+    </section>
+
+    <section class="story-band">
+      <div class="reveal">
+        <div class="eyebrow">Beyond the racing line</div>
+        <div class="story-label">Built for<br>the next lap.</div>
+      </div>
+      <p class="story-text reveal">A journey shaped by <em>focus, speed and progress.</em> The work never stops when the lights go out.</p>
+    </section>
+
+    <section class="section track-section" id="on-track">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">01 / Race day</div>
+          <h2 class="section-title">On <span class="outlined">Track</span></h2>
+        </div>
+        <p class="section-note">The moments, the machine and the details that define life on the racing line.</p>
+      </div>
+      <div class="track-grid">
+        <a class="track-card reveal" href="https://www.mercedesamgf1.com/drivers/driver/andrea-kimi-antonelli" target="_blank" rel="noreferrer">
+          <img src="https://cdn-2.motorsport.com/images/amp/2Qe8ppA2/s1000/andrea-kimi-antonelli-mercedes.jpg" alt="Kimi Antonelli wearing his 2026 Mercedes helmet in the cockpit" loading="lazy">
+          <div class="card-info"><div><small>Mercedes-AMG PETRONAS / 2026</small><strong>Race mode</strong></div><span class="card-arrow">↗</span></div>
+        </a>
+        <a class="track-card secondary reveal" href="https://www.formula1.com/en/drivers/kimi-antonelli" target="_blank" rel="noreferrer">
+          <img src="https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/A/ANDANT01_Andrea%20Kimi_Antonelli/andant01.png" alt="Kimi Antonelli portrait" loading="lazy">
+          <div class="card-info"><div><small>Driver profile / #12</small><strong>The driver</strong></div><span class="card-arrow">↗</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section offtrack" id="off-track">
+      <div class="offtrack-grid">
+        <div class="offtrack-image reveal">
+          <img src="https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/A/ANDANT01_Andrea%20Kimi_Antonelli/andant01.png" alt="Kimi Antonelli portrait in Mercedes racewear" loading="lazy">
+        </div>
+        <div class="offtrack-copy reveal">
+          <div class="eyebrow">02 / Beyond the cockpit</div>
+          <h2 class="section-title">Off<br><span class="outlined">Track</span></h2>
+          <p>There is more to a racing driver than the time on the stopwatch. Preparation, discipline and the people behind every result are part of the story.</p>
+          <div class="signature">Kimi Antonelli</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section helmets" id="helmets">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">03 / Hall of fame</div>
+          <h2 class="section-title">The <span class="outlined">Helmet</span></h2>
+        </div>
+        <p class="section-note">A racing helmet is protection, identity and a signature on the grid.</p>
+      </div>
+      <div class="helmet-layout">
+        <div class="helmet-description reveal">
+          <div class="eyebrow">Season / 2026</div>
+          <h3 class="story-label">Sparks<br>of speed.</h3>
+          <p>Kimi's 2026 helmet carries the colours of the Italian flag, with sky-blue and dark detailing. Explore the season design up close.</p>
+          <button class="helmet-detail" id="helmetOpen">View helmet details <span>↗</span></button>
+        </div>
+        <div class="helmet-showcase reveal" id="helmetShowcase" role="button" tabindex="0" aria-label="Open 2026 helmet details">
+          <img class="helmet-product" src="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Official Mercedes-AMG PETRONAS 2026 Kimi Antonelli Sparks mini helmet">
+          <div class="helmet-caption"><strong>12 / 2026</strong> Kimi Antonelli · Sparks<br>Mercedes-AMG PETRONAS</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-title">See you<br>on track.</div>
+      <div class="footer-links">
+        <a href="https://www.mercedesamgf1.com/drivers/driver/andrea-kimi-antonelli" target="_blank" rel="noreferrer">Mercedes F1 ↗</a>
+        <a href="https://www.formula1.com/en/drivers/kimi-antonelli" target="_blank" rel="noreferrer">Formula 1 ↗</a>
+        <a href="#home">Back to top ↑</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Unofficial fan-made concept · Not affiliated with Formula 1 or Mercedes-AMG</span>
+      <span>Photography and helmet imagery linked to their respective sources</span>
+      <span>© 2026 / Kimi Antonelli concept</span>
+    </div>
+  </footer>
+
+  <div class="helmet-modal" id="helmetModal" aria-hidden="true">
+    <div class="modal-content">
+      <button class="modal-close" id="helmetClose" aria-label="Close details">×</button>
+      <img src="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Kimi Antonelli 2026 Sparks mini helmet replica">
+      <div>
+        <div class="eyebrow">Mercedes-AMG PETRONAS / 2026</div>
+        <h3>Kimi's<br>2026 helmet.</h3>
+        <p>The 2026 Sparks mini helmet replica, shown with the season's signature red, white, green and blue palette.</p>
+        <a class="helmet-detail" href="https://shop-int.mercedesamgf1.com/products/kimi-antonelli-2026-sparks-helmet-1-5" target="_blank" rel="noreferrer">Official Mercedes store ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    (function () {
+      const header = document.getElementById('header');
+      const hero = document.getElementById('heroVisual');
+      const distorted = hero.querySelector('.distorted');
+      const menuToggle = document.getElementById('menuToggle');
+      const menuPanel = document.getElementById('menuPanel');
+      const cursor = document.getElementById('customCursor');
+      const heroImage = hero.querySelector('.hero-photo:not(.distorted)');
+      const modal = document.getElementById('helmetModal');
+      let locked = false;
+      let lastX = 50;
+      let lastY = 50;
+
+      function setLens(clientX, clientY) {
+        const rect = hero.getBoundingClientRect();
+        const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+        lastX = x; lastY = y;
+        hero.style.setProperty('--mx', x + '%');
+        hero.style.setProperty('--my', y + '%');
+        distorted.style.clipPath = 'circle(19% at ' + x + '% ' + y + '%)';
+      }
+      hero.addEventListener('pointermove', function (event) {
+        if (event.pointerType === 'touch' || locked) return;
+        setLens(event.clientX, event.clientY);
+        hero.classList.add('is-active');
+      });
+      hero.addEventListener('pointerleave', function () {
+        if (!locked) hero.classList.remove('is-active');
+      });
+      hero.addEventListener('click', function (event) {
+        if (event.target.closest('a')) return;
+        locked = !locked;
+        hero.classList.toggle('locked', locked);
+        hero.classList.toggle('is-active', locked);
+        if (locked) {
+          const rect = hero.getBoundingClientRect();
+          setLens(event.clientX || rect.left + rect.width / 2, event.clientY || rect.top + rect.height / 2);
+        }
+      });
+
+      menuToggle.addEventListener('click', function () {
+        const open = menuToggle.getAttribute('aria-expanded') !== 'true';
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        menuPanel.classList.toggle('open', open);
+        document.body.classList.toggle('menu-open', open);
+      });
+      menuPanel.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          menuToggle.setAttribute('aria-expanded', 'false');
+          menuPanel.classList.remove('open');
+          document.body.classList.remove('menu-open');
+        });
+      });
+
+      document.addEventListener('pointermove', function (event) {
+        if (!cursor || event.pointerType === 'touch') return;
+        cursor.style.left = event.clientX + 'px';
+        cursor.style.top = event.clientY + 'px';
+      });
+      document.querySelectorAll('a, button, .helmet-showcase').forEach(function (el) {
+        el.addEventListener('mouseenter', function () { cursor.classList.add('hover'); });
+        el.addEventListener('mouseleave', function () { cursor.classList.remove('hover'); });
+      });
+
+      window.addEventListener('scroll', function () {
+        header.classList.toggle('scrolled', window.scrollY > 30);
+      }, { passive: true });
+
+      const navLinks = Array.from(document.querySelectorAll('.header-nav a'));
+      const sections = ['home', 'on-track', 'off-track', 'helmets'].map(function (id) { return document.getElementById(id); });
+      const navObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach(function (link) {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        });
+      }, { rootMargin: '-35% 0px -55% 0px' });
+      sections.forEach(function (section) { navObserver.observe(section); });
+
+      const revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12 });
+      document.querySelectorAll('.reveal').forEach(function (item) { revealObserver.observe(item); });
+
+      const helmetShowcase = document.getElementById('helmetShowcase');
+      const helmetOpen = document.getElementById('helmetOpen');
+      const helmetClose = document.getElementById('helmetClose');
+      function openHelmet() {
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeHelmet() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+      helmetShowcase.addEventListener('click', openHelmet);
+      helmetShowcase.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openHelmet(); }
+      });
+      helmetOpen.addEventListener('click', openHelmet);
+      helmetClose.addEventListener('click', closeHelmet);
+      modal.addEventListener('click', function (event) { if (event.target === modal) closeHelmet(); });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          closeHelmet();
+          menuPanel.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+          document.body.classList.remove('menu-open');
+        }
+      });
+
+      if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.from('.hero-topline', { y: -18, opacity: 0, duration: .8, delay: .15, ease: 'power3.out' });
+        gsap.from('.hero-title span', { yPercent: 110, opacity: 0, duration: 1.1, stagger: .14, delay: .25, ease: 'power4.out' });
+        gsap.from('.hero-visual', { y: 70, opacity: 0, duration: 1.2, delay: .45, ease: 'power3.out' });
+        gsap.from('.hero-copy, .hero-index', { y: 25, opacity: 0, duration: .8, delay: .8, stagger: .12, ease: 'power3.out' });
+      } else {
+        document.querySelectorAll('.hero-title span, .hero-topline, .hero-visual, .hero-copy, .hero-index').forEach(function (el) { el.style.opacity = '1'; });
+      }
+
+      if (heroImage.complete && heroImage.naturalWidth === 0) {
+        heroImage.style.display = 'none';
+        distorted.style.display = 'none';
+      }
+      heroImage.addEventListener('error', function () {
+        heroImage.style.display = 'none';
+        distorted.style.display = 'none';
+        hero.style.background = 'linear-gradient(135deg, rgba(98,226,210,.25), transparent 60%)';
+      });
+    })();
+  </script>
+</body>
+</html>
