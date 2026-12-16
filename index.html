@@ -403,6 +403,9 @@
   <script>
     (function () {
       const header = document.getElementById('header');
+      const introLoader = document.getElementById('introLoader');
+      const loadButton = document.getElementById('loadButton');
+      const loaderProgress = document.getElementById('loaderProgress');
       // Prefer the images supplied for this project; use remote references only as fallback.
       document.querySelectorAll('img[data-fallback]').forEach(function (img) {
         img.addEventListener('error', function () {
@@ -425,9 +428,70 @@
       const cursor = document.getElementById('customCursor');
       const heroImage = hero.querySelector('.hero-photo:not(.distorted)');
       const modal = document.getElementById('helmetModal');
+      const heroLock = document.getElementById('heroLock');
+      const displacement = document.querySelector('#liquid feDisplacementMap');
+      const turbulence = document.querySelector('#liquid feTurbulence');
       let locked = false;
       let lastX = 50;
       let lastY = 50;
+      let pointerX = 0;
+      let pointerY = 0;
+      let targetDisplacement = 18;
+      let currentDisplacement = 18;
+      let effectFrame = 0;
+      let previousFocus = null;
+
+      function animateLiquid() {
+        currentDisplacement += (targetDisplacement - currentDisplacement) * .18;
+        displacement.setAttribute('scale', currentDisplacement.toFixed(1));
+        const wave = performance.now() * .00035;
+        const fx = (0.011 + Math.sin(wave) * .0018).toFixed(4);
+        const fy = (0.024 + Math.cos(wave * .8) * .003).toFixed(4);
+        turbulence.setAttribute('baseFrequency', fx + ' ' + fy);
+        if (hero.classList.contains('is-active') || Math.abs(targetDisplacement - currentDisplacement) > .25) {
+          effectFrame = requestAnimationFrame(animateLiquid);
+        } else {
+          currentDisplacement = 18;
+          displacement.setAttribute('scale', '18');
+          turbulence.setAttribute('baseFrequency', '.012 .025');
+          effectFrame = 0;
+        }
+      }
+      function startLiquid() {
+        if (!effectFrame) effectFrame = requestAnimationFrame(animateLiquid);
+      }
+      function setHeroLock(nextState) {
+        locked = nextState;
+        hero.classList.toggle('locked', locked);
+        hero.classList.toggle('is-active', locked);
+        heroLock.classList.toggle('is-locked', locked);
+        heroLock.setAttribute('aria-pressed', String(locked));
+        heroLock.innerHTML = locked ? 'Back to scroll <span>↙</span>' : 'Tap to lock <span>↗</span>';
+        targetDisplacement = locked ? 28 : 0;
+        startLiquid();
+      }
+      function playHeroEntrance() {
+        if (!window.gsap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        gsap.fromTo('.hero-topline', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'power3.out' });
+        gsap.fromTo('.hero-title span', { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, stagger: .14, delay: .08, ease: 'power4.out' });
+        gsap.fromTo('.hero-visual', { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, delay: .2, ease: 'power3.out' });
+        gsap.fromTo('.hero-copy, .hero-index, .hero-lock', { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: .8, delay: .42, stagger: .12, ease: 'power3.out' });
+      }
+      loadButton.addEventListener('click', function () {
+        loadButton.disabled = true;
+        if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          gsap.to(loaderProgress, { scaleX: 1, duration: .42, ease: 'power2.inOut' });
+          gsap.to(introLoader, { clipPath: 'inset(0 0 100% 0)', duration: .9, delay: .15, ease: 'power4.inOut', onComplete: function () {
+            introLoader.classList.add('done');
+            introLoader.setAttribute('aria-hidden', 'true');
+            playHeroEntrance();
+          }});
+        } else {
+          loaderProgress.style.transform = 'scaleX(1)';
+          introLoader.classList.add('done');
+          introLoader.setAttribute('aria-hidden', 'true');
+        }
+      });
 
       function setLens(clientX, clientY) {
         const rect = hero.getBoundingClientRect();
@@ -440,8 +504,15 @@
       }
       hero.addEventListener('pointermove', function (event) {
         if (event.pointerType === 'touch' || locked) return;
+        const dx = event.clientX - pointerX;
+        const dy = event.clientY - pointerY;
+        const speed = Math.min(1, Math.hypot(dx, dy) / 70);
+        pointerX = event.clientX;
+        pointerY = event.clientY;
         setLens(event.clientX, event.clientY);
         hero.classList.add('is-active');
+        targetDisplacement = 18 + speed * 22;
+        startLiquid();
         const rect = hero.getBoundingClientRect();
         const px = (event.clientX - rect.left) / rect.width - .5;
         const py = (event.clientY - rect.top) / rect.height - .5;
@@ -450,20 +521,38 @@
         document.querySelector('.helmet-sticker').style.rotate = (8 + px * 7).toFixed(1) + 'deg';
       });
       hero.addEventListener('pointerleave', function () {
-        if (!locked) hero.classList.remove('is-active');
+        if (!locked) {
+          hero.classList.remove('is-active');
+          targetDisplacement = 0;
+          startLiquid();
+        }
         hero.style.setProperty('--parallax-x', '0px');
         hero.style.setProperty('--parallax-y', '0px');
         document.querySelector('.helmet-sticker').style.rotate = '8deg';
       });
+      heroLock.addEventListener('click', function (event) {
+        event.stopPropagation();
+        const rect = hero.getBoundingClientRect();
+        if (!locked) setLens(rect.left + rect.width * .56, rect.top + rect.height * .54);
+        setHeroLock(!locked);
+      });
       hero.addEventListener('click', function (event) {
-        if (event.target.closest('a')) return;
-        locked = !locked;
-        hero.classList.toggle('locked', locked);
-        hero.classList.toggle('is-active', locked);
-        if (locked) {
-          const rect = hero.getBoundingClientRect();
-          setLens(event.clientX || rect.left + rect.width / 2, event.clientY || rect.top + rect.height / 2);
-        }
+        if (event.target.closest('a, button')) return;
+        const rect = hero.getBoundingClientRect();
+        setLens(event.clientX || rect.left + rect.width * .56, event.clientY || rect.top + rect.height * .54);
+        setHeroLock(!locked);
+      });
+      hero.addEventListener('pointerdown', function (event) {
+        if (event.pointerType !== 'touch' || event.target.closest('a, button')) return;
+        setLens(event.clientX, event.clientY);
+        hero.classList.add('is-active');
+        targetDisplacement = 28;
+        startLiquid();
+        window.setTimeout(function () {
+          if (!locked) hero.classList.remove('is-active');
+          targetDisplacement = locked ? 28 : 0;
+          startLiquid();
+        }, 900);
       });
 
       menuToggle.addEventListener('click', function () {
@@ -471,12 +560,16 @@
         menuToggle.setAttribute('aria-expanded', String(open));
         menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
         menuPanel.classList.toggle('open', open);
+        menuPanel.setAttribute('aria-hidden', String(!open));
+        menuPanel.inert = !open;
         document.body.classList.toggle('menu-open', open);
       });
       menuPanel.querySelectorAll('a').forEach(function (link) {
         link.addEventListener('click', function () {
           menuToggle.setAttribute('aria-expanded', 'false');
           menuPanel.classList.remove('open');
+          menuPanel.setAttribute('aria-hidden', 'true');
+          menuPanel.inert = true;
           document.body.classList.remove('menu-open');
         });
       });
@@ -521,14 +614,17 @@
       const helmetOpen = document.getElementById('helmetOpen');
       const helmetClose = document.getElementById('helmetClose');
       function openHelmet() {
+        previousFocus = document.activeElement;
         modal.classList.add('open');
         modal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        helmetClose.focus();
       }
       function closeHelmet() {
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
       }
       helmetShowcase.addEventListener('click', openHelmet);
       helmetShowcase.addEventListener('pointermove', function (event) {
@@ -552,18 +648,15 @@
         if (event.key === 'Escape') {
           closeHelmet();
           menuPanel.classList.remove('open');
+          menuPanel.setAttribute('aria-hidden', 'true');
+          menuPanel.inert = true;
           menuToggle.setAttribute('aria-expanded', 'false');
           document.body.classList.remove('menu-open');
         }
       });
 
-      if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.from('.hero-topline', { y: -18, opacity: 0, duration: .8, delay: .15, ease: 'power3.out' });
-        gsap.from('.hero-title span', { yPercent: 110, opacity: 0, duration: 1.1, stagger: .14, delay: .25, ease: 'power4.out' });
-        gsap.from('.hero-visual', { y: 70, opacity: 0, duration: 1.2, delay: .45, ease: 'power3.out' });
-        gsap.from('.hero-copy, .hero-index', { y: 25, opacity: 0, duration: .8, delay: .8, stagger: .12, ease: 'power3.out' });
-      } else {
-        document.querySelectorAll('.hero-title span, .hero-topline, .hero-visual, .hero-copy, .hero-index').forEach(function (el) { el.style.opacity = '1'; });
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.hero-title span, .hero-topline, .hero-visual, .hero-copy, .hero-index, .hero-lock').forEach(function (el) { el.style.opacity = '1'; });
       }
 
     })();
