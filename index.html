@@ -371,9 +371,15 @@
       // Prefer the images supplied for this project; use remote references only as fallback.
       document.querySelectorAll('img[data-fallback]').forEach(function (img) {
         img.addEventListener('error', function () {
-          if (img.dataset.fallbackUsed === 'true') return;
-          img.dataset.fallbackUsed = 'true';
-          img.src = img.dataset.fallback;
+          if (img.dataset.fallbackUsed !== 'true' && img.dataset.fallback) {
+            img.dataset.fallbackUsed = 'true';
+            img.src = img.dataset.fallback;
+            return;
+          }
+          img.style.display = 'none';
+          if (img.classList.contains('hero-photo')) {
+            hero.style.background = 'linear-gradient(135deg, rgba(98,226,210,.25), transparent 60%)';
+          }
         });
       });
 
@@ -525,15 +531,6 @@
         document.querySelectorAll('.hero-title span, .hero-topline, .hero-visual, .hero-copy, .hero-index').forEach(function (el) { el.style.opacity = '1'; });
       }
 
-      if (heroImage.complete && heroImage.naturalWidth === 0) {
-        heroImage.style.display = 'none';
-        distorted.style.display = 'none';
-      }
-      heroImage.addEventListener('error', function () {
-        heroImage.style.display = 'none';
-        distorted.style.display = 'none';
-        hero.style.background = 'linear-gradient(135deg, rgba(98,226,210,.25), transparent 60%)';
-      });
     })();
   </script>
 </body>
