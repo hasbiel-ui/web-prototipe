@@ -30,6 +30,24 @@
     img { display: block; max-width: 100%; }
     ::selection { background: var(--lime); color: var(--ink); }
     .noise { position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: .045; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"); }
+    .intro-loader { position: fixed; inset: 0; z-index: 80; background: #151714; color: var(--paper); display: flex; flex-direction: column; justify-content: space-between; padding: 34px var(--page-pad) 26px; transition: clip-path .85s cubic-bezier(.76,0,.18,1), visibility .85s; clip-path: inset(0); }
+    .intro-loader.done { clip-path: inset(0 0 100% 0); visibility: hidden; pointer-events: none; }
+    .loader-top, .loader-bottom { display: flex; justify-content: space-between; gap: 20px; font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #a8aaa0; }
+    .loader-center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    .loader-center small { font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: #a8aaa0; }
+    .loader-center strong { font: 900 clamp(100px, 23vw, 300px)/.78 var(--display); letter-spacing: -.06em; text-transform: uppercase; margin: 16px 0 28px; }
+    .loader-center strong span { color: var(--lime); }
+    .load-button { display: inline-flex; align-items: center; gap: 20px; border: 1px solid rgba(255,255,255,.45); background: transparent; color: var(--paper); padding: 15px 20px; border-radius: 40px; font-size: 9px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+    .load-button:hover { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+    .load-button span { font-size: 17px; transition: transform .2s; }
+    .load-button:hover span { transform: translate(4px,-3px); }
+    .loader-track { width: 100%; max-width: 220px; height: 2px; background: rgba(255,255,255,.18); margin-top: 30px; overflow: hidden; }
+    .loader-track i { display: block; width: 100%; height: 100%; background: var(--lime); transform: scaleX(0); transform-origin: left; }
+    .loader-bottom { align-items: flex-end; }
+    .hero-lock { position: absolute; z-index: 7; right: 25%; bottom: 17%; border: 1px solid rgba(24,26,23,.45); background: rgba(242,240,232,.75); backdrop-filter: blur(8px); padding: 11px 15px; border-radius: 30px; font-size: 8px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: background .2s, transform .2s; }
+    .hero-lock:hover { background: var(--lime); transform: translateY(-3px); }
+    .hero-lock span { margin-left: 8px; font-size: 13px; }
+    .hero-lock.is-locked { background: var(--lime); }
     .site-header { height: 82px; padding: 0 var(--page-pad); position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid transparent; transition: background .35s, border-color .35s; }
     .site-header.scrolled { background: rgba(242,240,232,.9); backdrop-filter: blur(16px); border-color: var(--line); }
     .brand { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .16em; }
@@ -149,6 +167,7 @@
     .custom-cursor.hover { width: 46px; height: 46px; background: var(--lime); border-color: var(--lime); }
     @media (pointer:fine) { .custom-cursor { display: block; } }
     @media (max-width: 850px) {
+      .hero-lock { right: 18%; bottom: 15%; }
       .header-nav { display: none; }
       .hero { min-height: 760px; height: 94svh; }
       .hero-title { font-size: clamp(100px, 23vw, 190px); margin-top: 30px; }
@@ -165,6 +184,10 @@
       .story-band { grid-template-columns: 1fr; gap: 25px; }
     }
     @media (max-width: 560px) {
+      .intro-loader { padding-top: 24px; padding-bottom: 20px; }
+      .loader-top, .loader-bottom { font-size: 7px; letter-spacing: .13em; }
+      .loader-center strong { font-size: 28vw; }
+      .hero-lock { right: 12%; bottom: 12%; padding: 9px 12px; font-size: 7px; }
       .site-header { height: 68px; }
       .season-tag { display: none; }
       .hero { min-height: 700px; height: 92svh; padding-top: 100px; }
@@ -209,6 +232,17 @@
   <div class="noise"></div>
   <div class="custom-cursor" id="customCursor"></div>
 
+  <div class="intro-loader" id="introLoader">
+    <div class="loader-top"><span>Andrea Kimi Antonelli</span><span>Mercedes-AMG PETRONAS</span></div>
+    <div class="loader-center">
+      <small>Driver number / 12 · Season 2026</small>
+      <strong>KIMI<span>12</span></strong>
+      <button class="load-button" id="loadButton">Load Antonelli <span>↗</span></button>
+      <div class="loader-track"><i id="loaderProgress"></i></div>
+    </div>
+    <div class="loader-bottom"><span>Born to race / Built to progress</span><span>Scroll to explore after entering</span></div>
+  </div>
+
   <header class="site-header" id="header">
     <a class="brand" href="#home" aria-label="Kimi Antonelli home">
       <span class="brand-mark">KA</span>
@@ -222,11 +256,11 @@
     </nav>
     <div class="header-side">
       <span class="season-tag">SEASON / 2026</span>
-      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><span class="menu-icon"></span></button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menuPanel"><span class="menu-icon"></span></button>
     </div>
   </header>
 
-  <nav class="menu-panel" id="menuPanel" aria-label="Full screen menu">
+  <nav class="menu-panel" id="menuPanel" aria-label="Full screen menu" aria-hidden="true" inert>
     <a href="#home">Home</a>
     <a href="#on-track">On Track</a>
     <a href="#off-track">Off Track</a>
@@ -267,6 +301,7 @@
         <a class="cta-line" href="#on-track"><span class="round-arrow">↘</span> Explore the journey</a>
       </div>
       <div class="hero-index"><strong>#12</strong><span>Andrea Kimi Antonelli</span></div>
+      <button class="hero-lock" id="heroLock" type="button" aria-pressed="false">Tap to lock <span>↗</span></button>
       <div class="scroll-cue">Scroll to discover ↓</div>
     </section>
 
@@ -351,13 +386,13 @@
     </div>
   </footer>
 
-  <div class="helmet-modal" id="helmetModal" aria-hidden="true">
+  <div class="helmet-modal" id="helmetModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="helmetModalTitle">
     <div class="modal-content">
       <button class="modal-close" id="helmetClose" aria-label="Close details">×</button>
       <img src="assets/kimi-helmet-2026.png" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Kimi Antonelli 2026 helmet front view">
       <div>
         <div class="eyebrow">Mercedes-AMG PETRONAS / 2026</div>
-        <h3>Kimi's<br>2026 helmet.</h3>
+        <h3 id="helmetModalTitle">Kimi&#39;s<br>2026 helmet.</h3>
         <p>The 2026 Sparks mini helmet replica, shown with the season's signature red, white, green and blue palette.</p>
         <a class="helmet-detail" href="https://shop-int.mercedesamgf1.com/products/kimi-antonelli-2026-sparks-helmet-1-5" target="_blank" rel="noreferrer">Official Mercedes store ↗</a>
       </div>
