@@ -95,3 +95,9 @@ Keep the existing concise one-page structure unless there is a clear usability r
 
 ## How to work
 First inspect the current `index.html` and this brief. Preserve the chosen composition and the user's images. Make incremental changes, test them, and summarize exactly which files changed and which behaviors were verified. Do not replace the whole design with a generic template.
+
+
+## Current implementation update (16 Dec 2026)
+The page now includes a cinematic entry screen with a `Load Antonelli` button and a progress-line reveal. The hero also has a visible `Tap to lock / Back to scroll` control, keyboard/click support, and a touch tap effect. Cursor movement modulates the SVG displacement strength and turbulence; the effect fades/reset when the cursor leaves. The menu uses `aria-hidden` and `inert` state changes, and the helmet dialog restores keyboard focus when closed.
+
+Before modifying these interactions, inspect the current JavaScript near `loadButton`, `animateLiquid`, `setHeroLock`, and `openHelmet`. Preserve them unless a specific bug is demonstrated.
