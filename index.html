@@ -9,6 +9,7 @@
   <meta property="og:type" content="website">
   <meta name="description" content="An interactive, cinematic fan-made website concept for Kimi Antonelli.">
   <title>Kimi Antonelli — 2026 Fan Concept</title>
+  <link rel="preload" as="image" href="assets/kimi-hero.webp" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -225,6 +226,7 @@
       *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
+  <noscript><style>body.entry-lock{overflow:auto!important}.intro-loader{display:none!important}.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body class="entry-lock">
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -241,13 +243,13 @@
     <div class="loader-center">
       <small>Driver number / 12 · Season 2026</small>
       <strong id="introTitle">KIMI<span>12</span></strong>
-      <button class="load-button" id="loadButton">Load Antonelli <span>↗</span></button>
+      <button class="load-button" id="loadButton" type="button" autofocus>Load Antonelli <span>↗</span></button>
       <div class="loader-track"><i id="loaderProgress"></i></div>
     </div>
     <div class="loader-bottom"><span>Born to race / Built to progress</span><span>Scroll to explore after entering</span></div>
   </div>
 
-  <header class="site-header" id="header">
+  <header class="site-header" id="header" inert>
     <a class="brand" href="#home" aria-label="Kimi Antonelli home">
       <span class="brand-mark">KA</span>
       <span class="brand-name">KIMI ANTONELLI<small>DRIVER · NUMBER 12</small></span>
@@ -260,7 +262,7 @@
     </nav>
     <div class="header-side">
       <span class="season-tag">SEASON / 2026</span>
-      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menuPanel"><span class="menu-icon"></span></button>
+      <button class="menu-toggle" type="button" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menuPanel"><span class="menu-icon"></span></button>
     </div>
   </header>
 
@@ -272,7 +274,7 @@
     <div class="menu-footer"><span>Andrea Kimi Antonelli</span><span>Mercedes-AMG PETRONAS · #12</span></div>
   </nav>
 
-  <main>
+  <main inert>
     <section class="hero" id="home">
       <svg class="contours" viewBox="0 0 1500 950" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g fill="none" stroke="#8d9085" stroke-width="1" opacity=".42">
@@ -364,7 +366,7 @@
           <div class="eyebrow">Season / 2026</div>
           <h3 class="story-label">Sparks<br>of speed.</h3>
           <p>The front-on 2026 helmet reference you selected becomes the signature object of this page. Its bright blue visor and bold Mercedes colours contrast against the dark gallery.</p>
-          <button class="helmet-detail" id="helmetOpen">View helmet details <span>↗</span></button>
+          <button class="helmet-detail" id="helmetOpen" type="button">View helmet details <span>↗</span></button>
         </div>
         <div class="helmet-showcase reveal" id="helmetShowcase" role="button" tabindex="0" aria-label="Open 2026 helmet details">
           <img class="helmet-product" src="assets/kimi-helmet-2026.webp" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Kimi Antonelli 2026 helmet front view">
@@ -374,7 +376,7 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" inert>
     <div class="footer-top">
       <div class="footer-title">See you<br>on track.</div>
       <div class="footer-links">
@@ -392,7 +394,7 @@
 
   <div class="helmet-modal" id="helmetModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="helmetModalTitle">
     <div class="modal-content">
-      <button class="modal-close" id="helmetClose" aria-label="Close details">×</button>
+      <button class="modal-close" type="button" id="helmetClose" aria-label="Close details">×</button>
       <img src="assets/kimi-helmet-2026.webp" data-fallback="https://shop-int.mercedesamgf1.com/cdn/shop/files/5HF242_3.jpg?v=1783934439&width=1600" alt="Kimi Antonelli 2026 helmet front view">
       <div>
         <div class="eyebrow">Mercedes-AMG PETRONAS / 2026</div>
@@ -443,22 +445,34 @@
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let targetDisplacement = 18;
       let currentDisplacement = 18;
+      let targetLensX = 56;
+      let targetLensY = 54;
+      let currentLensX = 56;
+      let currentLensY = 54;
       let effectFrame = 0;
       let previousFocus = null;
 
       function animateLiquid() {
         currentDisplacement += (targetDisplacement - currentDisplacement) * .18;
+        currentLensX += (targetLensX - currentLensX) * .22;
+        currentLensY += (targetLensY - currentLensY) * .22;
+
         if (displacement) displacement.setAttribute('scale', currentDisplacement.toFixed(1));
+        hero.style.setProperty('--mx', currentLensX.toFixed(2) + '%');
+        hero.style.setProperty('--my', currentLensY.toFixed(2) + '%');
+        distorted.style.clipPath = 'circle(19% at ' + currentLensX.toFixed(2) + '% ' + currentLensY.toFixed(2) + '%)';
+
         const wave = performance.now() * .00035;
         const fx = (0.011 + Math.sin(wave) * .0018).toFixed(4);
         const fy = (0.024 + Math.cos(wave * .8) * .003).toFixed(4);
         if (turbulence) turbulence.setAttribute('baseFrequency', fx + ' ' + fy);
-        if (hero.classList.contains('is-active') || Math.abs(targetDisplacement - currentDisplacement) > .25) {
+
+        const pointerActive = hero.classList.contains('is-active') && !locked;
+        const displacementSettling = Math.abs(targetDisplacement - currentDisplacement) > .25;
+        const lensSettling = Math.abs(targetLensX - currentLensX) + Math.abs(targetLensY - currentLensY) > .12;
+        if (pointerActive || displacementSettling || lensSettling) {
           effectFrame = requestAnimationFrame(animateLiquid);
         } else {
-          currentDisplacement = 18;
-          if (displacement) displacement.setAttribute('scale', '18');
-          if (turbulence) turbulence.setAttribute('baseFrequency', '.012 .025');
           effectFrame = 0;
         }
       }
@@ -486,31 +500,37 @@
         gsap.fromTo('.hero-visual', { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, delay: .2, ease: 'power3.out' });
         gsap.fromTo('.hero-copy, .hero-index, .hero-lock', { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: .8, delay: .42, stagger: .12, ease: 'power3.out' });
       }
+      function finishIntro() {
+        introLoader.classList.add('done');
+        introLoader.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('entry-lock');
+        header.inert = false;
+        document.querySelector('main').inert = false;
+        document.querySelector('.footer').inert = false;
+        playHeroEntrance();
+      }
+
       loadButton.addEventListener('click', function () {
         loadButton.disabled = true;
-        if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (window.gsap && !reducedMotion) {
           gsap.to(loaderProgress, { scaleX: 1, duration: .42, ease: 'power2.inOut' });
-          gsap.to(introLoader, { clipPath: 'inset(0 0 100% 0)', duration: .9, delay: .15, ease: 'power4.inOut', onComplete: function () {
-            introLoader.classList.add('done');
-            introLoader.setAttribute('aria-hidden', 'true');
-            document.body.classList.remove('entry-lock');
-            playHeroEntrance();
-          }});
+          gsap.to(introLoader, { clipPath: 'inset(0 0 100% 0)', duration: .9, delay: .15, ease: 'power4.inOut', onComplete: finishIntro });
         } else {
           loaderProgress.style.transform = 'scaleX(1)';
-          introLoader.classList.add('done');
-          introLoader.setAttribute('aria-hidden', 'true');
-          document.body.classList.remove('entry-lock');
+          finishIntro();
         }
       });
 
       function setLens(clientX, clientY) {
         const rect = hero.getBoundingClientRect();
-        const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-        const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-        hero.style.setProperty('--mx', x + '%');
-        hero.style.setProperty('--my', y + '%');
-        distorted.style.clipPath = 'circle(19% at ' + x + '% ' + y + '%)';
+        targetLensX = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        targetLensY = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+        if (reducedMotion) {
+          currentLensX = targetLensX;
+          currentLensY = targetLensY;
+          distorted.style.clipPath = 'circle(19% at ' + currentLensX + '% ' + currentLensY + '%)';
+        }
+        startLiquid();
       }
       hero.addEventListener('pointermove', function (event) {
         if (event.pointerType === 'touch' || locked) return;
@@ -536,6 +556,8 @@
         if (!locked) {
           hero.classList.remove('is-active');
           targetDisplacement = 0;
+          targetLensX = 56;
+          targetLensY = 54;
           startLiquid();
         }
         hero.style.setProperty('--parallax-x', '0px');
