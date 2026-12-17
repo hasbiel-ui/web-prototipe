@@ -46,5 +46,6 @@ Expected site address after Pages is enabled: https://hasbiel-ui.github.io/web-p
 ## Main files
 
 - `index.html` — page, styles and client-side interactions.
-- `CLAUDE_BRIEF.md` — design and implementation handoff brief.
+- `CLAUDE.md` — primary project instructions for Claude Code.
+- `CLAUDE_BRIEF.md` — detailed design and implementation handoff brief.
 - `assets/README.md` — exact image mapping.
