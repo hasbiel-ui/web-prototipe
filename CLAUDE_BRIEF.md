@@ -14,31 +14,16 @@ Build a premium, highly interactive, cinematic one-page fan concept for Andrea K
 - Designed for GitHub Pages at `https://hasbiel-ui.github.io/web-prototipe/` once Pages is enabled.
 - The current `index.html` has already been updated to point at the selected local asset names and retains remote fallback images. Do not discard these changes.
 
-## User's selected images and exact asset mapping
-Extract the supplied asset bundle into the repository root so the site has this structure:
+## Actual image assets committed to main
 
-```
-web-prototipe/
-  index.html
-  CLAUDE_BRIEF.md
-  assets/
-    README.md
-    kimi-hero.webp
-    kimi-portrait.webp
-    kimi-offtrack.webp
-    kimi-helmet-2026.png
-    archive/
-      kimi-helmet-2025-side.webp
-```
+The current `assets/` folder contains these files:
 
-Use the supplied files as follows:
-1. `assets/kimi-hero.webp` — Kimi in black Mercedes racewear, arms crossed, red/pink blurred lights behind him. This is the main hero portrait. It has the strongest cinematic composition and should be the dominant visual on the right side of the hero.
-2. `assets/kimi-portrait.webp` — Kimi in black Mercedes racewear, closer front-facing portrait, hand/thumb visible. Use as a supporting driver/race profile image, not as the hero.
-3. `assets/kimi-offtrack.webp` — Kimi looking sideways in a white Mercedes team shirt, warm blurred lights. Use in the Off Track / editorial section.
-4. `assets/kimi-helmet-2026.png` — supplied front view of Kimi's 2026 helmet, transparent-background cutout. Use this for the helmet sticker, helmet showcase, and modal. Preserve the user's exact helmet design; do not replace it with a generic helmet.
-5. `assets/archive/kimi-helmet-2025-side.webp` — the side-view helmet image whose uploaded filename identifies it as 2025. It can be shown only as a clearly labelled 2025 archive/reference, never labelled as the 2026 helmet.
+1. `assets/kimi-hero.webp` — Kimi in black Mercedes racewear, arms crossed; main hero portrait.
+2. `assets/kimi-portrait.webp` — front-facing black racewear portrait; supporting driver/profile image.
+3. `assets/kimi-offtrack.webp` — white Mercedes team shirt portrait; Off Track section.
+4. `assets/kimi-helmet-2026.webp` — selected front-view 2026 helmet; sticker, showcase, and modal.
 
-The image bundle is supplied separately. Add these files to the paths above and commit them. The existing HTML fallback URLs are temporary only; after the local assets are present, local files must load first.
+The HTML must use these exact paths and extensions. There is currently no `kimi-helmet-2026.png` and no `assets/archive/` directory. Do not create references to the missing 2025 side-view helmet unless that asset is supplied and committed later.
 
 ## Visual direction
 - Editorial motorsport aesthetic; off-white/paper canvas, very dark charcoal, restrained Mercedes teal, bright acid-lime accent.
@@ -97,7 +82,7 @@ Keep the existing concise one-page structure unless there is a clear usability r
 First inspect the current `index.html` and this brief. Preserve the chosen composition and the user's images. Make incremental changes, test them, and summarize exactly which files changed and which behaviors were verified. Do not replace the whole design with a generic template.
 
 
-## Current implementation update (16 Dec 2026)
-The page now includes a cinematic entry screen with a `Load Antonelli` button and a progress-line reveal. The hero also has a visible `Tap to lock / Back to scroll` control, keyboard/click support, and a touch tap effect. Cursor movement modulates the SVG displacement strength and turbulence; the effect fades/reset when the cursor leaves. The menu uses `aria-hidden` and `inert` state changes, and the helmet dialog restores keyboard focus when closed.
+## Current implementation update (18 Dec 2026)
+The page includes a cinematic `Load Antonelli` intro, a pointer-following liquid distortion lens, subtle parallax, a full-screen menu, scroll reveals, and an accessible helmet modal. The lens now eases toward the pointer and returns to its resting position; the animation loop stops when it settles or is locked. The header, main content, and footer remain inert behind the intro until it is dismissed. A no-JavaScript fallback keeps page content visible.
 
 Before modifying these interactions, inspect the current JavaScript near `loadButton`, `animateLiquid`, `setHeroLock`, and `openHelmet`. Preserve them unless a specific bug is demonstrated.
