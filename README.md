@@ -4,19 +4,18 @@ A one-page editorial motorsport website concept inspired by the interaction qual
 
 ## Run locally
 
-Open `index.html` in a modern browser. No build step is required.
+Open `index.html` in a modern browser. No build step or package installation is required.
 
-## Add the selected photos
+## Local images
 
-Download the image bundle prepared for this project and extract it. Upload the contents of its `assets/` folder into the repository's existing `assets/` folder. Keep the paths exact:
+The page uses these committed assets:
 
-- `assets/kimi-hero.webp`
-- `assets/kimi-portrait.webp`
-- `assets/kimi-offtrack.webp`
-- `assets/kimi-helmet-2026.png`
-- `assets/archive/kimi-helmet-2025-side.webp`
+- `assets/kimi-hero.webp` — main hero portrait.
+- `assets/kimi-portrait.webp` — supporting On Track portrait.
+- `assets/kimi-offtrack.webp` — Off Track portrait.
+- `assets/kimi-helmet-2026.webp` — selected front-view helmet.
 
-The hero and supporting images are supplied by the site owner. The selected front helmet image has a transparent background. The side-view helmet belongs to the 2025 archive and must not be labelled as the 2026 design.
+Keep the paths and file extensions exact. The page includes remote recovery fallbacks, but the local images are the primary source. Confirm image usage rights before public release.
 
 ## Publish with GitHub Pages
 
@@ -25,19 +24,27 @@ The hero and supporting images are supplied by the site owner. The selected fron
 3. Select branch `main` and folder `/ (root)`, then save.
 4. Wait for GitHub Pages to finish deployment.
 
-Expected site address after publishing: https://hasbiel-ui.github.io/web-prototipe/
+Expected site address after Pages is enabled: https://hasbiel-ui.github.io/web-prototipe/
 
 ## Interactions
 
 - Cinematic intro screen with **Load Antonelli**.
 - Oversized hero typography and staggered GSAP entrance.
-- Cursor-following liquid distortion with speed-sensitive displacement.
+- Pointer-following liquid distortion with eased lens movement and speed-sensitive displacement.
 - **Tap to lock / Back to scroll** hero control, with touch fallback.
 - Scroll-aware header/navigation, full-screen menu, and reveal-on-scroll sections.
 - 3D tilt on the 2026 helmet plus accessible detail modal.
+
+## Accessibility and performance
+
+- Keyboard-operable menu and helmet modal.
+- Focusable content is held behind the intro until it is dismissed.
+- Reduced-motion preference is respected.
+- A no-JavaScript fallback keeps the page content readable.
+- The liquid animation stops requesting frames when it settles or is locked.
 
 ## Main files
 
 - `index.html` — page, styles and client-side interactions.
 - `CLAUDE_BRIEF.md` — design and implementation handoff brief.
-- `assets/README.md` — exact image placement guide.
+- `assets/README.md` — exact image mapping.
