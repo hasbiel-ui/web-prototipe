@@ -507,6 +507,7 @@
         header.inert = false;
         document.querySelector('main').inert = false;
         document.querySelector('.footer').inert = false;
+        header.querySelector('.brand').focus({ preventScroll: true });
         playHeroEntrance();
       }
 
@@ -597,6 +598,8 @@
         menuPanel.setAttribute('aria-hidden', String(!open));
         menuPanel.inert = !open;
         document.body.classList.toggle('menu-open', open);
+        if (open) menuPanel.querySelector('a').focus();
+        else menuToggle.focus();
       });
       menuPanel.querySelectorAll('a').forEach(function (link) {
         link.addEventListener('click', function () {
@@ -605,6 +608,7 @@
           menuPanel.setAttribute('aria-hidden', 'true');
           menuPanel.inert = true;
           document.body.classList.remove('menu-open');
+          menuToggle.focus();
         });
       });
 
@@ -690,12 +694,14 @@
       modal.addEventListener('click', function (event) { if (event.target === modal) closeHelmet(); });
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
+          const menuWasOpen = menuPanel.classList.contains('open');
           closeHelmet();
           menuPanel.classList.remove('open');
           menuPanel.setAttribute('aria-hidden', 'true');
           menuPanel.inert = true;
           menuToggle.setAttribute('aria-expanded', 'false');
           document.body.classList.remove('menu-open');
+          if (menuWasOpen) menuToggle.focus();
         }
       });
 
