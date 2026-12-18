@@ -274,6 +274,16 @@
     .helmet-sticker {
       left: -17%; bottom: 12%; width: clamp(112px, 33%, 210px);
       filter: drop-shadow(0 18px 18px rgba(0,0,0,.25)); animation-duration: 7s;
+      transition: left .62s cubic-bezier(.2,.78,.18,1), top .62s cubic-bezier(.2,.78,.18,1),
+        bottom .62s cubic-bezier(.2,.78,.18,1), width .62s cubic-bezier(.2,.78,.18,1),
+        rotate .62s cubic-bezier(.2,.78,.18,1), filter .62s ease;
+    }
+    /* On hover the floating helmet aligns over Kimi's head, like a second reveal state. */
+    .hero-visual:hover .helmet-sticker,
+    .hero-visual:focus-within .helmet-sticker {
+      left: 50%; top: 4%; bottom: auto; width: 48%;
+      transform: translateX(-50%); rotate: 0deg; animation: none;
+      filter: drop-shadow(0 14px 20px rgba(0,0,0,.28));
     }
     /* Clip the white photo background to the real helmet silhouette while retaining its white livery panels. */
     .helmet-sticker img, .helmet-product, .modal-content img {
@@ -393,6 +403,11 @@
       .hero-copy { bottom: 25px; width: 65%; }
       .hero-copy p { font-size: 11px; margin: 8px 0; }
       .helmet-sticker { width: 34%; left: -19%; bottom: 22%; }
+      .hero-visual:hover .helmet-sticker,
+      .hero-visual:focus-within .helmet-sticker,
+      .hero-visual:active .helmet-sticker {
+        left: 50%; top: 4%; bottom: auto; width: 48%; transform: translateX(-50%);
+      }
       .cursor-note { right: 13px; bottom: 14px; max-width: 43%; font-size: 7px; }
       .section-head { display: block; }
       .section-note { margin-top: 22px; }
