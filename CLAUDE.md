@@ -16,8 +16,8 @@ This file records the latest project instructions. If an older statement in `CLA
 
 ## Current technical setup
 - Entry point: `index.html` at repository root.
-- Architecture: one-page vanilla HTML/CSS in `index.html`, with the WebGL hero effect isolated in `js/hero-interaction.js`.
-- No build step, package manager, Node requirement, or server-side code.
+- Architecture: one-page HTML/CSS in `index.html`; the hero effect is an ES module in `js/hero-interaction.js` using Three.js 0.187.0.
+- No build step, package manager, Node build requirement, or server-side code. Three.js is loaded as a pinned browser ES module from jsDelivr.
 - Hosting target: GitHub Pages, branch `main`, folder `/(root)`.
 - Static-site marker: `.nojekyll`.
 - Keep the site compatible with the existing GitHub Pages URL:
@@ -90,7 +90,17 @@ Keep explanations beginner-friendly. The repository owner prefers clear, practic
 
 ## Current implementation update (18 Dec 2026)
 - `index.html` now contains the revised cinematic hero, navigation, responsive sections, helmet gallery and accessible modal.
-- `js/hero-interaction.js` implements a WebGL1 fluid trail mask: moving the pointer paints a liquid path that reveals `assets/kimi-portrait.webp` through the hero image, with refractive edges and a fading tail.
+- `js/hero-interaction.js` implements a Three.js/WebGL2 ping-pong GLSL fluid mask: a mouse trail reveals `assets/kimi-helmet-2026.webp` over the direct-facing `assets/kimi-portrait.webp`, with a frayed horizontal ribbon, displacement and a fading tail.
 - The hero helmet sticker and gallery use the committed `assets/kimi-helmet-2026.webp` file. The 2025 archive tile was omitted because no archive image is currently committed.
 - Keep the project build-free and GitHub Pages compatible. Test from localhost or GitHub Pages; `file://` may not permit the WebGL image texture.
 - The current effect has passed static JavaScript syntax checking, but visual browser testing is still required before claiming it is fully verified.
+
+
+## Latest user-directed interaction (19 Dec 2026)
+- Prioritize the helmet reveal animation; do not redesign the overall UI in this task.
+- The hero base is the front-facing Kimi portrait (`assets/kimi-portrait.webp`). The helmet image (`assets/kimi-helmet-2026.webp`) is the shader reveal texture, not a separate floating sticker.
+- The effect is an original Three.js 0.187.0 / GLSL implementation inspired by the visible Lando Norris reference behavior. Do not copy its source, logo, assets, or exact brand styling.
+- The simulation uses ping-pong render targets, a frayed horizontal mouse-trail mask, fluid displacement, a helmet-silhouette mask, and a fading tail. The opening auto sweep demonstrates the interaction.
+- Keep the static image visible when Three.js, the CDN, WebGL2, or shader setup is unavailable. Honor reduced motion, pause when hidden/offscreen, and preserve touch drag/vertical scroll behavior.
+- Three.js is pinned by an import map in `index.html`; the interaction file is loaded as `type=module`.
+- Browser-level visual/shader testing must be reported honestly; a passing JavaScript syntax check alone does not verify the rendered effect.
