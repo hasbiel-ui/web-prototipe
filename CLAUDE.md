@@ -16,7 +16,7 @@ This file records the latest project instructions. If an older statement in `CLA
 
 ## Current technical setup
 - Entry point: `index.html` at repository root.
-- Architecture: one-page, vanilla HTML/CSS/JavaScript in a single file.
+- Architecture: one-page vanilla HTML/CSS in `index.html`, with the WebGL hero effect isolated in `js/hero-interaction.js`.
 - No build step, package manager, Node requirement, or server-side code.
 - Hosting target: GitHub Pages, branch `main`, folder `/(root)`.
 - Static-site marker: `.nojekyll`.
@@ -39,7 +39,7 @@ The user has clarified that the current cursor effect does not look like the int
 The target is a striking, premium hero interaction inspired by the cursor-reactive image treatment on the Lando Norris reference:
 - Make Kimi the dominant hero subject.
 - The desired Kimi portrait should face straight toward the viewer, with both eyes looking directly into the camera.
-- The intended hero visual is Kimi wearing his 2026 helmet. Separate transparent portrait and helmet layers may be used to achieve a convincing composite, provided the helmet is aligned naturally to the head and the edges look clean.
+- The user wants a direct-to-camera Kimi image and a 2026 helmet. The current Claude update implements a portrait reveal through the liquid cursor mask and displays the helmet as a separate floating sticker and gallery asset; it does not yet place the helmet on Kimi's head. Do not claim that it does. A future helmet-on-head composite requires a properly aligned transparent portrait/helmet composite and should be treated as a separate design step.
 - The cursor interaction must be obvious and directly tied to the pointer location: a smooth liquid / lens / displacement-style image distortion or reveal that follows the cursor, responds naturally as it moves, and settles back when the pointer leaves.
 - The interaction should affect the Kimi hero image itself. A small decorative lens, generic parallax, a standalone floating helmet, a 3D product tilt, or a subtle filter that is barely noticeable is not an acceptable substitute.
 - Preserve image quality and face recognizability. Do not stretch or distort the entire page.
@@ -87,3 +87,10 @@ After each task, summarize:
 - Any limitations or follow-up assets needed.
 
 Keep explanations beginner-friendly. The repository owner prefers clear, practical instructions and does not want unnecessary technical complexity.
+
+## Current implementation update (18 Dec 2026)
+- `index.html` now contains the revised cinematic hero, navigation, responsive sections, helmet gallery and accessible modal.
+- `js/hero-interaction.js` implements a WebGL1 fluid trail mask: moving the pointer paints a liquid path that reveals `assets/kimi-portrait.webp` through the hero image, with refractive edges and a fading tail.
+- The hero helmet sticker and gallery use the committed `assets/kimi-helmet-2026.webp` file. The 2025 archive tile was omitted because no archive image is currently committed.
+- Keep the project build-free and GitHub Pages compatible. Test from localhost or GitHub Pages; `file://` may not permit the WebGL image texture.
+- The current effect has passed static JavaScript syntax checking, but visual browser testing is still required before claiming it is fully verified.

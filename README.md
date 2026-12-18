@@ -4,7 +4,7 @@ A one-page editorial motorsport website concept inspired by the interaction qual
 
 ## Run locally
 
-Open `index.html` in a modern browser. No build step or package installation is required.
+Run a local static server from the repository root, then open the local address in a modern browser. For example, run `python -m http.server 8000` and visit `http://localhost:8000`. No build step or package installation is required. Opening the file directly with `file://` may disable the WebGL image effect because browsers restrict local image access.
 
 ## Local images
 
@@ -28,10 +28,9 @@ Expected site address after Pages is enabled: https://hasbiel-ui.github.io/web-p
 
 ## Interactions
 
-- Cinematic intro screen with **Load Antonelli**.
+- Cinematic hero entrance with staggered typography and image reveal.
 - Oversized hero typography and staggered GSAP entrance.
-- Pointer-following liquid distortion with eased lens movement and speed-sensitive displacement.
-- **Tap to lock / Back to scroll** hero control, with touch fallback.
+- Pointer-following WebGL fluid reveal: the cursor paints a soft trail that reveals the direct-to-camera portrait with a refractive liquid edge.
 - Scroll-aware header/navigation, full-screen menu, and reveal-on-scroll sections.
 - 3D tilt on the 2026 helmet plus accessible detail modal.
 
@@ -41,11 +40,12 @@ Expected site address after Pages is enabled: https://hasbiel-ui.github.io/web-p
 - Focusable content is held behind the intro until it is dismissed.
 - Reduced-motion preference is respected.
 - A no-JavaScript fallback keeps the page content readable.
-- The liquid animation stops requesting frames when it settles or is locked.
+- The fluid animation stops requesting frames when its trail settles or the hero leaves the viewport.
 
 ## Main files
 
-- `index.html` — page, styles and client-side interactions.
+- `index.html` — page structure, styles, navigation and page interactions.
+- `js/hero-interaction.js` — WebGL fluid cursor-reveal effect.
 - `CLAUDE.md` — primary project instructions for Claude Code.
 - `CLAUDE_BRIEF.md` — detailed design and implementation handoff brief.
 - `assets/README.md` — exact image mapping.

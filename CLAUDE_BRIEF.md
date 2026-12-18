@@ -10,9 +10,9 @@ Build a premium, highly interactive, cinematic one-page fan concept for Andrea K
 - Default branch: `main`
 - Current entry point: `index.html`
 - Current implementation: single-file HTML/CSS/JS, no build step.
-- Uses Google Fonts (Barlow Condensed and DM Sans), GSAP CDN for hero entrance, native IntersectionObserver for reveal/active navigation, CSS/SVG filter for pointer distortion.
+- Uses Google Fonts (Barlow Condensed and DM Sans), GSAP CDN for hero entrance, native IntersectionObserver for reveal/active navigation, and a WebGL1 fluid cursor reveal in `js/hero-interaction.js`.
 - Designed for GitHub Pages at `https://hasbiel-ui.github.io/web-prototipe/` once Pages is enabled.
-- The current `index.html` has already been updated to point at the selected local asset names and retains remote fallback images. Do not discard these changes.
+- The current site uses local images already committed to `assets/` and the external hero interaction script at `js/hero-interaction.js`. Do not add references to assets that are not committed.
 
 ## Actual image assets committed to main
 
@@ -30,13 +30,13 @@ The HTML must use these exact paths and extensions. There is currently no `kimi-
 - Oversized condensed typography; strong asymmetry; generous whitespace; fine contour-line texture; small technical labels and number 12 details.
 - Hero: large Kimi cutout/portrait aligned right, oversized KIMI / ANTONELLI typography behind/left, compact intro and CTA, season/driver details. Avoid a flat centered portrait layout.
 - Keep hero image dominant and avoid too many competing stickers or badges.
-- Latest user direction (18 Dec 2026): the preferred hero portrait faces straight forward, with eyes looking directly into the camera. The desired hero concept is Kimi wearing the 2026 helmet, with a clearly visible cursor-reactive image distortion/reveal inspired by the Lando Norris reference. The older arms-crossed image remains an available asset, not the definitive final composition.
+- The user's preference is a three-quarter / slightly turned feeling rather than a flat passport-photo composition. Among the supplied options, the arms-crossed image is the best main visual; do not crop so tightly that hands, head, or shoulders feel awkward.
 - 2026 front helmet image must be featured clearly, with a dark gallery background and a tasteful hover tilt.
 - Keep copy restrained and factual. Do not call Kimi 2026 champion or invent race results, stats, team claims, or biography facts.
 
 ## Interactions to preserve and improve
 1. Cinematic hero reveal on first load: staggered oversized title, portrait entrance, small metadata/CTA entrance.
-2. A clearly visible cursor-following liquid/ripple/displacement effect directly over the Kimi hero image, inspired by https://landonorris.framer.website/. It must follow the pointer smoothly and settle/reset when the pointer leaves. The current effect was judged by the user to be too subtle / not like the reference; do not consider it complete until the difference is obvious. If practical, improve with a displacement map/canvas/WebGL shader, while preserving a no-build GitHub Pages setup.
+2. Cursor-following liquid/ripple distortion directly over the Kimi hero portrait. It should follow the pointer smoothly and settle/reset when the pointer leaves. Avoid a crude static filter that barely reads as an interaction. If practical, improve with a displacement map/canvas/WebGL shader, but preserve a no-build GitHub Pages setup.
 3. Subtle cursor parallax on the hero visual and small helmet sticker.
 4. Header becomes translucent on scroll; active nav link updates by section.
 5. Full-screen menu opens/closes cleanly and closes after selecting a section.
@@ -83,10 +83,10 @@ First inspect the current `index.html` and this brief. Preserve the chosen compo
 
 
 ## Current implementation update (18 Dec 2026)
-The page includes a cinematic `Load Antonelli` intro, a pointer-following liquid distortion lens, subtle parallax, a full-screen menu, scroll reveals, and an accessible helmet modal. The lens now eases toward the pointer and returns to its resting position; the animation loop stops when it settles or is locked. The header, main content, and footer remain inert behind the intro until it is dismissed. A no-JavaScript fallback keeps page content visible.
+The page now uses a WebGL1 fluid trail mask in `js/hero-interaction.js`. Pointer movement paints a soft trail that reveals `assets/kimi-portrait.webp` through the hero photo, adds a refractive liquid edge, and fades naturally. The helmet remains a separate sticker/gallery asset; it is not yet composited onto Kimi’s head. The old `Load Antonelli` intro and the old `animateLiquid` lens implementation are no longer part of the current page.
 
-Before modifying these interactions, inspect the current JavaScript near `loadButton`, `animateLiquid`, `setHeroLock`, and `openHelmet`. Preserve them unless a specific bug is demonstrated.
+Before modifying these interactions, inspect `js/hero-interaction.js` and the inline script in `index.html`. Preserve the current pointer trail, touch fallback, reduced-motion fallback, menu, navigation, and accessible helmet modal unless a specific bug is demonstrated.
 
 
-## Latest user clarification (18 Dec 2026)
-The user explicitly wants the Kimi hero portrait facing straight toward the camera with direct eye contact, and a believable 2026 helmet-on-head visual. The Lando Norris reference is for the cursor interaction: the image should visibly react around and follow the pointer with a liquid/displacement-style effect. A tiny lens, generic parallax, or helmet tilt is not enough. See the root `CLAUDE.md` for the current authoritative project rules.
+## Asset availability note
+The current repository contains the main hero, front-facing portrait, off-track image and 2026 helmet WebP. The 2025 side-view archive image is not currently committed, so the website omits that archive tile rather than referencing a missing file.
