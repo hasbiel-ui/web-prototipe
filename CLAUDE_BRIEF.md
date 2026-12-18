@@ -98,3 +98,11 @@ The current repository contains the main hero, front-facing portrait, off-track 
 - On Track pairs the portrait card with an editorial driver-number panel. Preserve this asymmetric two-column composition on desktop and stack it on mobile.
 - The 2026 helmet image is clipped to its outer silhouette in CSS because the supplied WebP has a white background. Do not remove the white sponsor panels inside the helmet.
 - The visual refinements are at the end of the stylesheet in index.html; review them before adding duplicate selectors.
+
+
+## User-directed helmet reveal update (19 Dec 2026)
+The latest request prioritizes the animation before any broader UI redesign. Use the supplied Lando Norris screenshot only as a visual behavior reference: a narrow, ragged horizontal fluid ribbon sweeps over the eye area and reveals helmet livery inside the trail. Build an original effect; do not copy any Lando source code, proprietary assets, logo, or exact branding.
+
+The hero uses `assets/kimi-portrait.webp` as the direct-facing base image and `assets/kimi-helmet-2026.webp` as a helmet reveal texture. The helmet is composited through a GLSL silhouette mask rather than positioned as a floating sticker. `js/hero-interaction.js` is a Three.js 0.187.0 ES module using WebGL2 ShaderMaterials and ping-pong render targets. It simulates a frayed horizontal mouse-trail mask, a gently advected/fading liquid field, and displacement around the ribbon edge. An initial auto-sweep demonstrates the effect; pointer movement and touch-drag paint a trail that fades after release/leave.
+
+Three.js is pinned in the HTML import map. If the CDN import or WebGL2 initialization fails, the normal portrait remains as the fallback. The effect also respects reduced-motion preferences and pauses while the document/hero is hidden. Do not claim the shader has been visually verified unless it has been run in a real browser.
