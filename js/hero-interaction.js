@@ -28,8 +28,8 @@
 
   var REVEAL_SRC = canvas.getAttribute('data-reveal') || 'assets/kimi-portrait.webp';
   var SIM_W = 192, SIM_H = 240;
-  var BRUSH = 0.115;            // brush radius, in units of frame height
-  var LIFE_MS = 3400;           // keep rendering this long after the last stamp
+  var BRUSH = 0.145;            // brush radius, in units of frame height
+  var LIFE_MS = 2200;           // keep rendering this long after the last stamp
 
   var gl = null, ready = false, scheduled = false, visible = true;
   var P = {};                   // programs { update, splat, draw } with their uniform locations
@@ -81,14 +81,19 @@
     '  float m=texture2D(uSim,vUv).r;',
     '  vec2 g=vec2(texture2D(uSim,vUv+vec2(uSimTexel.x,0.)).r-texture2D(uSim,vUv-vec2(uSimTexel.x,0.)).r,',
     '              texture2D(uSim,vUv+vec2(0.,uSimTexel.y)).r-texture2D(uSim,vUv-vec2(0.,uSimTexel.y)).r);',
-    '  vec2 uv=vUv-g*.10;',                                      // refraction along the fluid front
-    '  float edge=smoothstep(.20,.50,m);',
+    '  vec2 dir=g/(length(g)+.0001);',
+    '  vec2 uv=clamp(vUv-g*.24-dir*.0015,vec2(.001),vec2(.999));', // visible glass-like refraction
+    '  float edge=smoothstep(.14,.44,m);',
     '  vec3 b=texture2D(uBase,cover(uv,uBaseSize,vec2(1.,.5),1.)).rgb;',
-    '  vec3 r=texture2D(uReveal,cover(uv,uRevSize,vec2(.5,0.),uRevZoom)).rgb;',
+    '  vec3 r0=texture2D(uReveal,cover(uv,uRevSize,vec2(.5,0.),uRevZoom)).rgb;',
+    '  vec3 r1=texture2D(uReveal,cover(uv+dir*.0035,uRevSize,vec2(.5,0.),uRevZoom)).rgb;',
+    '  vec3 r2=texture2D(uReveal,cover(uv-dir*.0035,uRevSize,vec2(.5,0.),uRevZoom)).rgb;',
+    '  vec3 r=vec3(r1.r,r0.g,r2.b);',
     '  vec3 col=mix(b,r,edge);',
-    // rim only where the mask actually has an edge (gradient), so a fading blob never turns into a flat lime disc
-    '  float rim=smoothstep(.16,.30,m)*(1.-smoothstep(.30,.46,m))*smoothstep(.015,.06,length(g));',
-    '  col=mix(col,vec3(.85,1.,.2),rim*.8);',                    // brand lime rim on the liquid edge
+    // A narrow teal glass edge and subtle highlight make the reveal read clearly without a flat blob.
+    '  float rim=smoothstep(.10,.23,m)*(1.-smoothstep(.38,.54,m))*smoothstep(.012,.075,length(g));',
+    '  col=mix(col,vec3(.20,.86,.79),rim*.58);',
+    '  col+=vec3(.08,.18,.17)*rim*.12;',
     '  gl_FragColor=vec4(col,1.);',
     '}'
   ].join('\n');
@@ -202,7 +207,7 @@
   function stampSegment(a, b, strength) {
     var dx = b.x - a.x, dy = b.y - a.y;
     var dist = Math.sqrt(dx * dx + dy * dy);
-    var n = Math.min(10, Math.max(1, Math.ceil(dist / (BRUSH * 0.45))));
+    var n = Math.min(18, Math.max(1, Math.ceil(dist / (BRUSH * 0.36))));
     for (var i = 1; i <= n; i++) stamp(a.x + dx * i / n, a.y + dy * i / n, strength);
   }
 
@@ -246,8 +251,8 @@
       }
     }
     if (inside) {
-      stampSegment(prev, pos, 0.8);
-      stamp(pos.x, pos.y, 0.22);                 // hovering keeps the window open
+      stampSegment(prev, pos, 0.92);
+      stamp(pos.x, pos.y, 0.32);                 // hovering keeps the window open
       prev.x = pos.x; prev.y = pos.y; painted = true;
     }
     if (painted) activeUntil = now + LIFE_MS;

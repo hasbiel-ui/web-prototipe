@@ -1,51 +1,34 @@
 # Kimi Antonelli — Interactive Fan Concept
 
-A one-page editorial motorsport website concept inspired by the interaction quality of premium Formula 1 driver sites. This is an unofficial fan-made project and is not affiliated with Mercedes-AMG PETRONAS or Formula 1.
+An unofficial, one-page motorsport fan concept built around Kimi Antonelli. The site uses a cinematic editorial layout, oversized condensed type and a cursor-reactive image reveal inspired by the interaction quality of premium driver websites. It is not affiliated with Formula 1 or Mercedes-AMG.
 
 ## Run locally
 
-Run a local static server from the repository root, then open the local address in a modern browser. For example, run `python -m http.server 8000` and visit `http://localhost:8000`. No build step or package installation is required. Opening the file directly with `file://` may disable the WebGL image effect because browsers restrict local image access.
+Run a static server from the repository root, for example: python -m http.server 8000. Then open http://localhost:8000. No build step or package installation is needed. A local server is recommended because browsers may restrict image loading from file URLs.
 
-## Local images
+## Main sections
 
-The page uses these committed assets:
-
-- `assets/kimi-hero.webp` — main hero portrait.
-- `assets/kimi-portrait.webp` — supporting On Track portrait.
-- `assets/kimi-offtrack.webp` — Off Track portrait.
-- `assets/kimi-helmet-2026.webp` — selected front-view helmet.
-
-Keep the paths and file extensions exact. The page includes remote recovery fallbacks, but the local images are the primary source. Confirm image usage rights before public release.
-
-## Publish with GitHub Pages
-
-1. Open repository **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch `main` and folder `/ (root)`, then save.
-4. Wait for GitHub Pages to finish deployment.
-
-Expected site address after Pages is enabled: https://hasbiel-ui.github.io/web-prototipe/
+- Hero: Kimi's portrait, oversized title, floating 2026 helmet and WebGL cursor reveal.
+- Story: concise editorial introduction.
+- On Track: portrait card and driver-number information panel.
+- Off Track: supporting portrait and editorial copy.
+- Helmet: interactive 2026 helmet display and accessible detail modal.
+- Footer: official links and fan-concept disclaimer.
 
 ## Interactions
 
-- Cinematic hero entrance with staggered typography and image reveal.
-- Oversized hero typography and staggered GSAP entrance.
-- Pointer-following WebGL fluid reveal: the cursor paints a soft trail that reveals the direct-to-camera portrait with a refractive liquid edge.
-- Scroll-aware header/navigation, full-screen menu, and reveal-on-scroll sections.
-- 3D tilt on the 2026 helmet plus accessible detail modal.
+- Staggered hero entrance.
+- Pointer-painted WebGL mask with a broader, refractive liquid reveal and teal glass edge.
+- Touch fallback and reduced-motion support.
+- Scroll-aware navigation, full-screen menu and reveal-on-scroll sections.
+- Subtle helmet tilt and keyboard-accessible detail modal.
 
-## Accessibility and performance
+## Assets
 
-- Keyboard-operable menu and helmet modal.
-- Focusable content is held behind the intro until it is dismissed.
-- Reduced-motion preference is respected.
-- A no-JavaScript fallback keeps the page content readable.
-- The fluid animation stops requesting frames when its trail settles or the hero leaves the viewport.
+All images are local to the assets folder. Keep filenames and letter casing exact. The 2026 helmet is clipped to its outer silhouette in CSS, preserving its white livery panels while removing the surrounding white rectangle.
 
-## Main files
+## Publish with GitHub Pages
 
-- `index.html` — page structure, styles, navigation and page interactions.
-- `js/hero-interaction.js` — WebGL fluid cursor-reveal effect.
-- `CLAUDE.md` — primary project instructions for Claude Code.
-- `CLAUDE_BRIEF.md` — detailed design and implementation handoff brief.
-- `assets/README.md` — exact image mapping.
+In Settings → Pages, select Deploy from a branch, choose main and /(root), then save. GitHub Pages publishes the root index.html without a separate build command.
+
+Expected address: https://hasbiel-ui.github.io/web-prototipe/

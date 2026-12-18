@@ -90,3 +90,11 @@ Before modifying these interactions, inspect `js/hero-interaction.js` and the in
 
 ## Asset availability note
 The current repository contains the main hero, front-facing portrait, off-track image and 2026 helmet WebP. The 2025 side-view archive image is not currently committed, so the website omits that archive tile rather than referencing a missing file.
+
+
+## Visual refinement (18 Dec 2026)
+- The hero uses the direct-gaze portrait as its reveal image. The floating 2026 helmet remains a separate signature asset; do not describe the supplied portrait as a photo of Kimi wearing the helmet.
+- The WebGL cursor reveal uses a broader brush, stronger refraction, subtle RGB separation and a teal glass edge. Keep the trail smooth, legible and restrained.
+- On Track pairs the portrait card with an editorial driver-number panel. Preserve this asymmetric two-column composition on desktop and stack it on mobile.
+- The 2026 helmet image is clipped to its outer silhouette in CSS because the supplied WebP has a white background. Do not remove the white sponsor panels inside the helmet.
+- The visual refinements are at the end of the stylesheet in index.html; review them before adding duplicate selectors.
