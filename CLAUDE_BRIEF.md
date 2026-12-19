@@ -106,3 +106,9 @@ The latest request prioritizes the animation before any broader UI redesign. Use
 The hero uses `assets/kimi-portrait.webp` as the direct-facing base image and `assets/kimi-helmet-2026.webp` as a helmet reveal texture. The helmet is composited through a GLSL silhouette mask rather than positioned as a floating sticker. `js/hero-interaction.js` is a Three.js 0.187.0 ES module using WebGL2 ShaderMaterials and ping-pong render targets. It simulates a frayed horizontal mouse-trail mask, a gently advected/fading liquid field, and displacement around the ribbon edge. An initial auto-sweep demonstrates the effect; pointer movement and touch-drag paint a trail that fades after release/leave.
 
 Three.js is pinned in the HTML import map. If the CDN import or WebGL2 initialization fails, the normal portrait remains as the fallback. The effect also respects reduced-motion preferences and pauses while the document/hero is hidden. Do not claim the shader has been visually verified unless it has been run in a real browser.
+
+
+## Claude draft integration (19 Dec 2026)
+The ZIP is a standalone reveal demo. Its root `index.html` must NOT replace the existing full website. The effect engine and aligned transparent image pair are integrated into the current hero only. The matching pair is `assets/kimi-straight.webp` and `assets/kimi-helmet-on.webp`, both 768×720 RGBA. The hero canvas draws the base portrait and reveals the helmet-on layer using torn horizontal GLSL mouse trails. The script is vanilla WebGL1, not Three.js.
+
+Also restored the three separate legacy WebP files in the repository that were truncated to exactly 7,500 bytes: `kimi-portrait.webp`, `kimi-offtrack.webp`, and `kimi-helmet-2026.webp`. The standalone ZIP does not contain these legacy images; they come from the earlier original asset pack. Do not remove or rename these paths because existing lower page sections use them.

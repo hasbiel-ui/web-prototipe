@@ -1,551 +1,452 @@
-import * as THREE from 'three';
-
-(() => {
+/*!
+ * Kimi Fluid Reveal - WebGL fluid-mask image reveal (cursor trail displacement mask)
+ * Zero dependencies, single file, WebGL1.
+ *
+ * What it does
+ *   A full-bleed canvas draws a cut-out portrait (base) on a paper background with faint contour lines.
+ *   Moving the pointer paints thin, tapered, near-horizontal "slash" ribbons into a small simulation
+ *   texture (max-blended anisotropic brushes that follow the slope of the movement). The ribbons are
+ *   advected by a slow noise flow and fade out. Wherever the mask is on, a second cut-out (the reveal,
+ *   Kimi in his 2026 helmet) is shown over a grey smoke background, with a little refraction on the edges.
+ *
+ * Usage
+ *   <div class="hero" data-kimi-reveal
+ *        data-base="assets/kimi-straight.webp"
+ *        data-reveal="assets/kimi-helmet-on.webp"></div>
+ *   <script src="kimi-fluid-reveal.js"></script>          // auto-inits every [data-kimi-reveal]
+ *   or:  var fx = KimiFluidReveal.init(el, { base:'..', reveal:'..' });  fx.destroy();
+ *
+ * Both images must be RGBA with identical pixel size and framing (transparent background).
+ * Fallbacks: no WebGL / load error -> the <img class="kfr-fallback"> inside the container stays visible.
+ * Reduced motion -> static portrait, no pointer effect.
+ */
+(function (root) {
   'use strict';
 
-  const visual = document.getElementById('heroVisual');
-  const frame = document.getElementById('heroFrame');
-  const photo = document.getElementById('heroPhoto');
-  const canvas = document.getElementById('heroCanvas');
-  if (!visual || !frame || !photo || !canvas) return;
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) return;
-
-  const revealUrl = canvas.dataset.reveal || 'assets/kimi-helmet-2026.webp';
-  const pointer = new THREE.Vector2(0.5, 0.7);
-  const targetPointer = pointer.clone();
-  const previousPointer = pointer.clone();
-  const velocity = new THREE.Vector2();
-  const state = {
-    inside: false,
-    pointerDown: false,
-    pointerType: 'mouse',
-    lastMove: 0,
-    fadeUntil: 0,
-    raf: 0,
-    visible: true,
-    ready: false,
-    demoStart: 0,
-    demoDone: false,
-    lastFrame: 0,
+  var DEFAULTS = {
+    base: 'assets/kimi-straight.webp',
+    reveal: 'assets/kimi-helmet-on.webp',
+    paper: '#f7f7f3',          // page background colour
+    heightRatio: 0.9,          // portrait height as a share of the container height (bottom aligned)
+    maxWidthRatio: 1.35,       // ...but never wider than this share of the container width (bigger on phones)
+    lifeMs: 2600,              // keep simulating this long after the last brush stamp
+    intro: true                // scripted strokes on load so the effect is discoverable (also on touch)
   };
 
-  const loader = new THREE.TextureLoader();
-  loader.setCrossOrigin('anonymous');
+  var VERT = 'attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  var HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
 
-  function loadTexture(url) {
-    return new Promise((resolve, reject) => {
-      loader.load(url, resolve, undefined, reject);
-    });
+  // ---- 1. simulation: advect (slow noise flow), tiny diffusion, decay ----------------------------
+  var UPDATE = HEAD + [
+    'uniform sampler2D uSim; uniform vec2 uTexel; uniform float uDt; uniform float uTime; varying vec2 vUv;',
+    'vec2 flow(vec2 p){float t=uTime;',
+    '  return vec2(sin(p.y*7.+t*.9)+.5*sin(p.y*17.-t*.7), cos(p.x*6.-t*.8)+.5*cos(p.x*15.+t*.6));}',
+    'void main(){',
+    '  vec2 uv=vUv-flow(vUv)*uDt*.02;',
+    '  float d=texture2D(uSim,uv).r*.6',
+    '    +(texture2D(uSim,uv+vec2(uTexel.x,0.)).r+texture2D(uSim,uv-vec2(uTexel.x,0.)).r',
+    '     +texture2D(uSim,uv+vec2(0.,uTexel.y)).r+texture2D(uSim,uv-vec2(0.,uTexel.y)).r)*.1;',
+    // 8-bit target: the subtractive term must stay above 1/255 per step or the mask never reaches zero
+    '  d=d*exp(-uDt*.55)-max(.003,.0026*uDt*60.);',
+    '  gl_FragColor=vec4(max(d,0.),0.,0.,1.);',
+    '}'
+  ].join('\n');
+
+  // ---- 2. brush: anisotropic gaussian (long along dir, thin across) -------------------------------
+  var SPLAT = HEAD + [
+    'uniform vec2 uPos; uniform vec2 uDir; uniform vec2 uSig; uniform float uAsp; uniform float uStrength; varying vec2 vUv;',
+    'void main(){',
+    '  vec2 d=vUv-uPos; d.x*=uAsp;',
+    '  float a=dot(d,uDir); float b=dot(d,vec2(-uDir.y,uDir.x));',
+    '  float f=exp(-(a*a/(2.*uSig.x*uSig.x)+b*b/(2.*uSig.y*uSig.y)));',
+    '  gl_FragColor=vec4(f*uStrength,0.,0.,1.);',
+    '}'
+  ].join('\n');
+
+  // ---- 3. composite -------------------------------------------------------------------------------
+  var DRAW = HEAD + [
+    'uniform sampler2D uBase; uniform sampler2D uReveal; uniform sampler2D uSim;',
+    'uniform vec2 uRes; uniform vec2 uImg; uniform float uScale; uniform vec2 uOff; uniform vec2 uSimTexel;',
+    'uniform vec3 uPaper; uniform float uTime;',
+    'varying vec2 vUv;',
+    'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+    'float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
+    '  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}',
+    'float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vnoise(p);p=p*2.03+vec2(17.,9.);a*=.5;}return v;}',
+    // faint topographic contour lines (page background, both layers)
+    'float contours(vec2 q){float h=fbm(q*1.5+3.1);float c=abs(fract(h*10.)-.5);return 1.-smoothstep(.0,.022,c);}',
+    'vec3 paperBg(vec2 q){return mix(uPaper,vec3(.62,.62,.60),contours(q)*.16);}',
+    // grey smoke streaks (background of the revealed layer), stretched horizontally like the reference
+    'vec3 smokeBg(vec2 q){',
+    '  float s=fbm(q*vec2(.9,3.2)+vec2(uTime*.02,0.));',
+    '  s=fbm(q*vec2(.8,2.6)+s*1.8+4.);',
+    '  float sm=smoothstep(.38,.72,s);',
+    '  vec3 g=mix(uPaper,vec3(.76,.76,.74),sm*.95);',
+    '  return mix(g,vec3(.6,.6,.58),contours(q)*.12);}',
+    // Premultiplied subject samples. Keep sampler uniforms out of function parameters
+    // for broad GLSL ES 1.00 driver compatibility.
+    'vec2 subjectUv(vec2 px){',
+    '  return vec2((px.x-uRes.x*.5-uOff.x)/uScale/uImg.x+.5,(px.y-uOff.y)/uScale/uImg.y);}',
+    'float subjectEdge(vec2 uv){return smoothstep(0.,.05,uv.x)*(1.-smoothstep(.95,1.,uv.x));}',
+    'vec4 baseSubject(vec2 px){',
+    '  vec2 uv=subjectUv(px);',
+    '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);',
+    '  return texture2D(uBase,uv)*subjectEdge(uv);}',
+    'vec4 revealSubject(vec2 px){',
+    '  vec2 uv=subjectUv(px);',
+    '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);',
+    '  return texture2D(uReveal,uv)*subjectEdge(uv);}',
+    'void main(){',
+    '  float asp=uRes.x/uRes.y;',
+    '  vec2 q=vec2(vUv.x*asp,vUv.y);',
+    '  float m=texture2D(uSim,vUv).r;',
+    '  vec2 g=vec2(texture2D(uSim,vUv+vec2(uSimTexel.x,0.)).r-texture2D(uSim,vUv-vec2(uSimTexel.x,0.)).r,',
+    '              texture2D(uSim,vUv+vec2(0.,uSimTexel.y)).r-texture2D(uSim,vUv-vec2(0.,uSimTexel.y)).r);',
+    '  vec2 px=vUv*uRes-g*uRes.y*.035;',                        // liquid refraction along the ribbon edge
+    '  vec4 b=baseSubject(px); vec4 r=revealSubject(px);',
+    '  vec3 colB=b.rgb+paperBg(q)*(1.-b.a);',
+    '  vec3 colR=r.rgb+smokeBg(q)*(1.-r.a);',
+    '  float edge=smoothstep(.30,.345,m);',                      // hard, clean slice edge
+    '  vec3 col=mix(colB,colR,edge);',
+    '  float inner=smoothstep(.30,.50,m);',
+    '  col*=1.-.10*edge*(1.-inner);',                            // faint inner shade on the cut',
+    '  gl_FragColor=vec4(col,1.);',
+    '}'
+  ].join('\n');
+
+  function hex(c) {
+    c = String(c).replace('#', '');
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    var n = parseInt(c, 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-  const vertexShader = /* glsl */ `
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = vec4(position.xy, 0.0, 1.0);
-    }
-  `;
-
-  // Ping-pong fluid mask: a mouse segment is painted into a decaying, gently advected field.
-  const simulationShader = /* glsl */ `
-    precision highp float;
-    uniform sampler2D uPrevious;
-    uniform vec2 uPointer;
-    uniform vec2 uPreviousPointer;
-    uniform vec2 uVelocity;
-    uniform vec2 uTexel;
-    uniform float uAspect;
-    uniform float uDelta;
-    uniform float uTime;
-    uniform float uPainting;
-    varying vec2 vUv;
-
-    float hash21(vec2 p) {
-      p = fract(p * vec2(123.34, 345.45));
-      p += dot(p, p + 34.345);
-      return fract(p.x * p.y);
+  function init(el, options) {
+    var o = {};
+    var k;
+    for (k in DEFAULTS) o[k] = DEFAULTS[k];
+    for (k in (options || {})) o[k] = options[k];
+    if (el.dataset) {
+      if (el.dataset.base) o.base = el.dataset.base;
+      if (el.dataset.reveal) o.reveal = el.dataset.reveal;
+      if (el.dataset.paper) o.paper = el.dataset.paper;
     }
 
-    float noise2(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      float a = hash21(i);
-      float b = hash21(i + vec2(1.0, 0.0));
-      float c = hash21(i + vec2(0.0, 1.0));
-      float d = hash21(i + vec2(1.0, 1.0));
-      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    var reduce = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return { destroy: function () {} };
+    var coarse = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
+    var canvas = document.createElement('canvas');
+    canvas.className = 'kfr-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    el.appendChild(canvas);
+
+    var gl = null, P = {}, sim = [null, null], cur = 0, SW = 0, SH = 0;
+    var baseTex, revTex, imgW = 0, imgH = 0;
+    var minmax = null, ready = false, destroyed = false, scheduled = false, visible = true, rafId = 0;
+    var dpr = 1, dprCap = coarse ? 1.5 : 1.75, slow = 0, sampled = 0;
+    var W = 1, H = 1, scale = 1;
+    var t0 = performance.now(), last = t0, activeUntil = 0;
+    var target = { x: .5, y: .5 }, pos = { x: .5, y: .5 }, prev = { x: .5, y: .5 };
+    var vel = { x: 0, y: 0 }, brush = { dx: 1, dy: 0, sa: .12, sb: .03 };
+    var inside = false, touched = false, par = { x: 0, y: 0, tx: 0, ty: 0 };
+    var intro = null, cleanup = [];
+
+    function compile(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
     }
-
-    float fbm(vec2 p) {
-      float value = 0.0;
-      float amplitude = 0.5;
-      for (int i = 0; i < 4; i++) {
-        value += noise2(p) * amplitude;
-        p *= 2.02;
-        amplitude *= 0.5;
-      }
-      return value;
+    function program(frag, names) {
+      var pr = gl.createProgram();
+      gl.attachShader(pr, compile(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, frag));
+      gl.bindAttribLocation(pr, 0, 'p');
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      var u = { id: pr };
+      names.forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
+      return u;
     }
-
-    float segmentDistance(vec2 p, vec2 a, vec2 b) {
-      vec2 pa = p - a;
-      vec2 ba = b - a;
-      float denom = max(dot(ba, ba), 0.00001);
-      float h = clamp(dot(pa, ba) / denom, 0.0, 1.0);
-      return length(pa - ba * h);
+    function imageTexture(unit, image) {
+      var t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); // SecurityError on file:// -> caught
+      return t;
     }
-
-    void main() {
-      vec2 flow = vec2(
-        sin(vUv.y * 18.0 + uTime * 0.73) + 0.45 * sin(vUv.y * 39.0 - uTime * 0.41),
-        cos(vUv.x * 14.0 - uTime * 0.66) + 0.35 * cos(vUv.x * 31.0 + uTime * 0.52)
-      );
-      vec2 advectedUv = clamp(vUv - uVelocity * uDelta * 0.18 + flow * uDelta * 0.0016,
-                              vec2(0.001), vec2(0.999));
-      float oldMask = texture2D(uPrevious, advectedUv).r;
-      float softMask = (
-        oldMask * 4.0 +
-        texture2D(uPrevious, advectedUv + vec2(uTexel.x, 0.0)).r +
-        texture2D(uPrevious, advectedUv - vec2(uTexel.x, 0.0)).r +
-        texture2D(uPrevious, advectedUv + vec2(0.0, uTexel.y)).r +
-        texture2D(uPrevious, advectedUv - vec2(0.0, uTexel.y)).r
-      ) / 8.0;
-      oldMask = mix(oldMask, softMask, 0.16) * exp(-uDelta * 1.22);
-
-      vec2 p = vec2(vUv.x * uAspect, vUv.y);
-      vec2 a = vec2(uPreviousPointer.x * uAspect, uPreviousPointer.y);
-      vec2 b = vec2(uPointer.x * uAspect, uPointer.y);
-      float distanceToTrail = segmentDistance(p, a, b);
-
-      float grain = fbm(vUv * vec2(8.0, 26.0) + vec2(uTime * 0.14, -uTime * 0.22));
-      float fray = (grain - 0.5) * 0.023 + sin(vUv.x * 34.0 - uTime * 1.3) * 0.006;
-      float width = 0.050 + grain * 0.014;
-      float ribbon = 1.0 - smoothstep(width + fray, width + fray + 0.026, distanceToTrail);
-      float brightCore = 1.0 - smoothstep(0.013, 0.035, distanceToTrail);
-      float stroke = max(ribbon, brightCore * 0.72);
-      float result = max(oldMask, stroke * uPainting);
-
-      gl_FragColor = vec4(result, result, result, 1.0);
+    function makeFbo() {
+      var t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SW, SH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      var f = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('FBO incomplete');
+      gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      return { tex: t, fb: f };
     }
-  `;
+    function killFbo(f) { if (f) { gl.deleteFramebuffer(f.fb); gl.deleteTexture(f.tex); } }
 
-  const displayShader = /* glsl */ `
-    precision highp float;
-    uniform sampler2D uBase;
-    uniform sampler2D uHelmet;
-    uniform sampler2D uMask;
-    uniform vec2 uResolution;
-    uniform vec2 uBaseSize;
-    uniform vec2 uMaskTexel;
-    uniform vec2 uHelmetCenter;
-    uniform vec2 uHelmetScale;
-    uniform float uTime;
-    varying vec2 vUv;
-
-    vec2 coverUv(vec2 uv, vec2 imageSize, vec2 viewportSize) {
-      float viewportAspect = viewportSize.x / viewportSize.y;
-      float imageAspect = imageSize.x / imageSize.y;
-      vec2 scale = viewportAspect > imageAspect
-        ? vec2(1.0, imageAspect / viewportAspect)
-        : vec2(viewportAspect / imageAspect, 1.0);
-      return (uv - 0.5) * scale + 0.5;
+    function layout() {
+      var s = Math.min(o.heightRatio * H / imgH, o.maxWidthRatio * W / imgW);
+      scale = s; // css px per image px
     }
-
-    float helmetSilhouette(vec2 p) {
-      vec2 v[12];
-      v[0]  = vec2(0.710, 0.089);
-      v[1]  = vec2(0.844, 0.195);
-      v[2]  = vec2(0.939, 0.383);
-      v[3]  = vec2(0.935, 0.638);
-      v[4]  = vec2(0.860, 0.883);
-      v[5]  = vec2(0.619, 0.936);
-      v[6]  = vec2(0.160, 0.896);
-      v[7]  = vec2(0.065, 0.540);
-      v[8]  = vec2(0.123, 0.256);
-      v[9]  = vec2(0.219, 0.136);
-      v[10] = vec2(0.387, 0.057);
-      v[11] = vec2(0.549, 0.042);
-
-      float inside = 0.0;
-      float edgeDistance = 1.0;
-      for (int i = 0; i < 12; i++) {
-        int j = (i + 1) % 12;
-        vec2 a = v[i];
-        vec2 b = v[j];
-        bool crosses = ((a.y > p.y) != (b.y > p.y));
-        float xAtY = (b.x - a.x) * (p.y - a.y) / (b.y - a.y + 0.000001) + a.x;
-        if (crosses && p.x < xAtY) inside = 1.0 - inside;
-        vec2 edge = b - a;
-        float t = clamp(dot(p - a, edge) / max(dot(edge, edge), 0.000001), 0.0, 1.0);
-        edgeDistance = min(edgeDistance, length(p - (a + edge * t)));
-      }
-      return inside * smoothstep(0.0, 0.012, edgeDistance);
+    // image pixel (from top-left) -> viewport uv (origin bottom-left)
+    function imgToUv(ix, iy) {
+      var x = (ix - imgW / 2) * scale + W / 2 + par.x;
+      var y = (imgH - iy) * scale + par.y * -1;
+      return { x: x / W, y: y / H };
     }
-
-    void main() {
-      float mask = texture2D(uMask, vUv).r;
-      float leftMask  = texture2D(uMask, vUv - vec2(uMaskTexel.x, 0.0)).r;
-      float rightMask = texture2D(uMask, vUv + vec2(uMaskTexel.x, 0.0)).r;
-      float downMask  = texture2D(uMask, vUv - vec2(0.0, uMaskTexel.y)).r;
-      float upMask    = texture2D(uMask, vUv + vec2(0.0, uMaskTexel.y)).r;
-      vec2 gradient = vec2(rightMask - leftMask, upMask - downMask);
-
-      vec2 baseUv = coverUv(vUv, uBaseSize, uResolution);
-      vec2 liquidOffset = gradient * 0.078;
-      liquidOffset += vec2(
-        sin(vUv.y * 27.0 + uTime * 0.8),
-        cos(vUv.x * 25.0 - uTime * 0.7)
-      ) * mask * 0.0025;
-      vec4 base = texture2D(uBase, clamp(baseUv + liquidOffset * 0.18,
-                                         vec2(0.001), vec2(0.999)));
-
-      // The hidden helmet is aligned to Kimi's head; only the moving brush mask reveals it.
-      vec2 screenTop = vec2(vUv.x, 1.0 - vUv.y);
-      vec2 helmetTopUv = (screenTop - uHelmetCenter) / uHelmetScale + 0.5;
-      vec2 helmetUv = vec2(helmetTopUv.x, 1.0 - helmetTopUv.y);
-      vec4 helmet = texture2D(uHelmet, clamp(helmetUv, vec2(0.001), vec2(0.999)));
-      float silhouette = helmetSilhouette(helmetTopUv);
-      float reveal = smoothstep(0.12, 0.48, mask) * silhouette;
-
-      vec3 colour = mix(base.rgb, helmet.rgb, reveal);
-
-      // A torn, liquid edge: restrained teal-green glow and a pale fluid fringe.
-      float rim = smoothstep(0.012, 0.075, mask) *
-                  (1.0 - smoothstep(0.24, 0.42, mask)) *
-                  smoothstep(0.004, 0.055, length(gradient));
-      float fringe = smoothstep(0.012, 0.06, mask) *
-                     (1.0 - smoothstep(0.075, 0.19, mask));
-      colour = mix(colour, vec3(0.72, 0.93, 0.16), rim * 0.36);
-      colour = mix(colour, vec3(0.83, 0.86, 0.82), fringe * 0.12);
-
-      gl_FragColor = vec4(colour, 1.0);
-      #include <colorspace_fragment>
-    }
-  `;
-
-  function buildRenderer(baseTexture, helmetTexture) {
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: false,
-      powerPreference: 'high-performance',
-      preserveDrawingBuffer: false,
-    });
-    renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NoToneMapping;
-    renderer.setPixelRatio(1);
-
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const geometry = new THREE.PlaneGeometry(2, 2);
-
-    const simulation = new THREE.ShaderMaterial({
-      uniforms: {
-        uPrevious: { value: null },
-        uPointer: { value: pointer.clone() },
-        uPreviousPointer: { value: previousPointer.clone() },
-        uVelocity: { value: velocity.clone() },
-        uTexel: { value: new THREE.Vector2(1 / 256, 1 / 384) },
-        uAspect: { value: 1 },
-        uDelta: { value: 0.016 },
-        uTime: { value: 0 },
-        uPainting: { value: 0 },
-      },
-      vertexShader,
-      fragmentShader: simulationShader,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-    });
-
-    const display = new THREE.ShaderMaterial({
-      uniforms: {
-        uBase: { value: baseTexture },
-        uHelmet: { value: helmetTexture },
-        uMask: { value: null },
-        uResolution: { value: new THREE.Vector2(1, 1) },
-        uBaseSize: { value: new THREE.Vector2(baseTexture.image.width, baseTexture.image.height) },
-        uMaskTexel: { value: new THREE.Vector2(1 / 256, 1 / 384) },
-        uHelmetCenter: { value: new THREE.Vector2(0.5, 0.27) },
-        uHelmetScale: { value: new THREE.Vector2(0.88, 0.74) },
-        uTime: { value: 0 },
-      },
-      vertexShader,
-      fragmentShader: displayShader,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-    });
-
-    const simulationScene = new THREE.Scene();
-    simulationScene.add(new THREE.Mesh(geometry, simulation));
-    const displayScene = new THREE.Scene();
-    displayScene.add(new THREE.Mesh(geometry, display));
-
-    const targets = [0, 1].map(() => new THREE.WebGLRenderTarget(256, 384, {
-      format: THREE.RGBAFormat,
-      type: THREE.UnsignedByteType,
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      depthBuffer: false,
-      stencilBuffer: false,
-    }));
-
-    targets.forEach(target => {
-      renderer.setRenderTarget(target);
-      renderer.clear(true, true, true);
-    });
-    renderer.setRenderTarget(null);
-
-    let readIndex = 0;
-    let targetWidth = 256;
-    let targetHeight = 384;
 
     function resize() {
-      const rect = frame.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.65);
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(rect.width, rect.height, false);
-      const aspect = rect.width / rect.height;
-      targetWidth = Math.max(192, Math.min(720, Math.round(rect.width * dpr * 0.68)));
-      targetHeight = Math.max(256, Math.round(targetWidth / aspect));
-      targets.forEach(target => target.setSize(targetWidth, targetHeight));
-      targets.forEach(target => {
-        renderer.setRenderTarget(target);
-        renderer.clear(true, true, true);
+      if (!ready || destroyed) return;
+      var r = el.getBoundingClientRect();
+      W = Math.max(2, r.width); H = Math.max(2, r.height);
+      dpr = Math.min(root.devicePixelRatio || 1, dprCap);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      layout();
+      var nsw = coarse ? 448 : 640;
+      var nsh = clamp(Math.round(nsw * H / W), 160, 800);
+      if (nsw !== SW || nsh !== SH) {
+        killFbo(sim[0]); killFbo(sim[1]);
+        SW = nsw; SH = nsh; sim[0] = makeFbo(); sim[1] = makeFbo(); cur = 0;
+      }
+      request(true);
+    }
+
+    function stamp(x, y, strength) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, sim[cur].fb);
+      gl.viewport(0, 0, SW, SH);
+      gl.useProgram(P.splat.id);
+      gl.enable(gl.BLEND);
+      if (minmax) { gl.blendEquation(minmax.MAX_EXT); gl.blendFunc(gl.ONE, gl.ONE); }
+      else { gl.blendFunc(gl.ONE, gl.ONE); strength *= .55; }
+      gl.uniform2f(P.splat.uPos, x, y);
+      gl.uniform2f(P.splat.uDir, brush.dx, brush.dy);
+      gl.uniform2f(P.splat.uSig, brush.sa, brush.sb);
+      gl.uniform1f(P.splat.uAsp, W / H);
+      gl.uniform1f(P.splat.uStrength, strength);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (minmax) gl.blendEquation(gl.FUNC_ADD);
+      gl.disable(gl.BLEND);
+    }
+    function stampSegment(ax, ay, bx, by, strength) {
+      var dx = (bx - ax) * W / H, dy = by - ay;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var n = clamp(Math.ceil(dist / .028), 1, 14);
+      for (var i = 1; i <= n; i++) stamp(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, strength);
+    }
+    // brush follows the SLOPE of the movement but is always kept close to horizontal (the "slash" look)
+    function setBrush(vx, vy, dt) {
+      var sx = vx * W / H, speed = Math.sqrt(sx * sx + vy * vy);
+      var tilt = clamp(vy / (Math.abs(sx) + .25) * (sx < 0 ? -1 : 1), -.45, .45); // slope of the stroke, whichever way it goes
+      var len = Math.sqrt(1 + tilt * tilt);
+      brush.dx += (1 / len - brush.dx) * .35; brush.dy += (tilt / len - brush.dy) * .35;
+      var n = Math.sqrt(brush.dx * brush.dx + brush.dy * brush.dy) || 1; brush.dx /= n; brush.dy /= n;
+      brush.sa += ((.075 + clamp(speed * .11, 0, .2)) - brush.sa) * .3;
+      brush.sb += (.021 - brush.sb) * .3;
+      return speed;
+    }
+
+    function request(force) {
+      if (scheduled || !ready || destroyed || (!visible && !force)) return;
+      scheduled = true;
+      rafId = root.requestAnimationFrame(tick);
+    }
+
+    function tick(now) {
+      scheduled = false;
+      if (destroyed) return;
+      var dt = clamp((now - last) / 1000, .001, .05); last = now;
+
+      // 1. simulate
+      var nxt = 1 - cur;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, sim[nxt].fb);
+      gl.viewport(0, 0, SW, SH);
+      gl.useProgram(P.update.id);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, sim[cur].tex);
+      gl.uniform1i(P.update.uSim, 2);
+      gl.uniform2f(P.update.uTexel, 1 / SW, 1 / SH);
+      gl.uniform1f(P.update.uDt, dt);
+      gl.uniform1f(P.update.uTime, (now - t0) / 1000);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      cur = nxt;
+
+      // 2. paint
+      var follow = 1 - Math.exp(-dt * 20), painted = false;
+      var px = pos.x, py = pos.y;
+      pos.x += (target.x - pos.x) * follow; pos.y += (target.y - pos.y) * follow;
+      var vx = (pos.x - px) / dt, vy = (pos.y - py) / dt;
+      vel.x += (vx - vel.x) * .4; vel.y += (vy - vel.y) * .4;
+      if (intro) {
+        var u = (now - intro.start) / 1000, pth = intro.path(u);
+        if (!pth) intro = null;
+        else {
+          var ivx = (pth.x - prev.x) / dt, ivy = (pth.y - prev.y) / dt;
+          if (u > .03) { setBrush(ivx, ivy, dt); stampSegment(prev.x, prev.y, pth.x, pth.y, .95); }
+          prev.x = pth.x; prev.y = pth.y; painted = true;
+        }
+      }
+      var pointerMoving = Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > .0007;
+      if (inside && pointerMoving) {
+        var sp = setBrush(vel.x, vel.y, dt);
+        stampSegment(prev.x, prev.y, pos.x, pos.y, sp > .05 ? .95 : .8);
+        prev.x = pos.x; prev.y = pos.y; painted = true;
+      }
+      if (painted) activeUntil = now + o.lifeMs;
+
+      par.x += (par.tx - par.x) * (1 - Math.exp(-dt * 5));
+      par.y += (par.ty - par.y) * (1 - Math.exp(-dt * 5));
+
+      // 3. draw
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(P.draw.id);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, sim[cur].tex);
+      gl.uniform1i(P.draw.uBase, 0); gl.uniform1i(P.draw.uReveal, 1); gl.uniform1i(P.draw.uSim, 2);
+      gl.uniform2f(P.draw.uRes, canvas.width, canvas.height);
+      gl.uniform2f(P.draw.uImg, imgW, imgH);
+      gl.uniform1f(P.draw.uScale, scale * dpr);
+      gl.uniform2f(P.draw.uOff, par.x * dpr, par.y * dpr);
+      gl.uniform2f(P.draw.uSimTexel, 1 / SW, 1 / SH);
+      gl.uniform3f(P.draw.uPaper, P.paper[0], P.paper[1], P.paper[2]);
+      gl.uniform1f(P.draw.uTime, (now - t0) / 1000);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!el.classList.contains('kfr-ready')) el.classList.add('kfr-ready');
+
+      // adaptive quality (weak GPUs / software rendering)
+      if (++sampled === 24) {
+        if (slow > 14 && dprCap > .6) { dprCap = Math.max(.6, dprCap * .7); sampled = 0; slow = 0; resize(); return; }
+        sampled = 0; slow = 0;
+      } else if (dt > .034) slow++;
+
+      var parMoving = Math.abs(par.tx - par.x) + Math.abs(par.ty - par.y) > .05;
+      if ((inside && pointerMoving) || intro || now < activeUntil || parMoving) request();
+    }
+
+    function toUv(e) {
+      var r = el.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height };
+    }
+    function on(target_, type, fn, opt) { target_.addEventListener(type, fn, opt); cleanup.push(function () { target_.removeEventListener(type, fn, opt); }); }
+
+    function bind() {
+      on(el, 'pointerenter', function (e) {
+        if (e.pointerType === 'touch') return;
+        var p = toUv(e); target.x = pos.x = prev.x = p.x; target.y = pos.y = prev.y = p.y;
+        inside = true; touched = true; intro = null; request();
       });
-      renderer.setRenderTarget(null);
-      readIndex = 0;
-      simulation.uniforms.uTexel.value.set(1 / targetWidth, 1 / targetHeight);
-      simulation.uniforms.uAspect.value = aspect;
-      display.uniforms.uResolution.value.set(rect.width * dpr, rect.height * dpr);
-      display.uniforms.uMaskTexel.value.set(1 / targetWidth, 1 / targetHeight);
-      wake();
+      on(el, 'pointerdown', function (e) {
+        var p = toUv(e); target.x = pos.x = prev.x = p.x; target.y = pos.y = prev.y = p.y;
+        inside = true; touched = true; intro = null;
+        activeUntil = performance.now() + o.lifeMs;
+        request();
+      });
+      on(el, 'pointermove', function (e) {
+        var p = toUv(e); target.x = p.x; target.y = p.y;
+        if (e.pointerType !== 'touch') { par.tx = -(p.x - .5) * 14; par.ty = (p.y - .5) * 8; }
+        inside = true; activeUntil = performance.now() + o.lifeMs; request();
+      });
+      function leave() { inside = false; par.tx = par.ty = 0; request(); }
+      on(el, 'pointerleave', leave); on(el, 'pointercancel', leave);
+      on(el, 'pointerup', function (e) { if (e.pointerType === 'touch') leave(); });
+      on(canvas, 'webglcontextlost', function (e) { e.preventDefault(); ready = false; el.classList.add('kfr-failed'); el.classList.remove('kfr-ready'); });
+      on(root.document, 'visibilitychange', function () {
+        if (root.document.hidden) { if (scheduled) root.cancelAnimationFrame(rafId); scheduled = false; }
+        else request();
+      });
     }
 
-    function renderMask(delta, elapsed, painting) {
-      const writeIndex = 1 - readIndex;
-      simulation.uniforms.uPrevious.value = targets[readIndex].texture;
-      simulation.uniforms.uPointer.value.copy(pointer);
-      simulation.uniforms.uPreviousPointer.value.copy(previousPointer);
-      simulation.uniforms.uVelocity.value.copy(velocity);
-      simulation.uniforms.uDelta.value = delta;
-      simulation.uniforms.uTime.value = elapsed;
-      simulation.uniforms.uPainting.value = painting ? 1 : 0;
-      renderer.setRenderTarget(targets[writeIndex]);
-      renderer.render(simulationScene, camera);
-      renderer.setRenderTarget(null);
-      readIndex = writeIndex;
-      display.uniforms.uMask.value = targets[readIndex].texture;
+    // scripted strokes: one across eye level, one back across mouth level
+    function startIntro() {
+      if (!o.intro || touched || reduce) return;
+      var eyeY = imgToUv(0, Math.round(imgH * 431 / 1214)).y;
+      var mouthY = imgToUv(0, Math.round(imgH * 640 / 1214)).y;
+      intro = {
+        start: performance.now(),
+        path: function (u) {
+          if (u > 1.7) return null;
+          if (u < .85) { var a = u / .85; a = a * a * (3 - 2 * a); return { x: .30 + .42 * a, y: eyeY + .018 * Math.sin(a * 3.1) + .02 * a }; }
+          if (u < 1.0) return { x: .72, y: eyeY + .02 };
+          var b = clamp((u - 1.0) / .7, 0, 1); b = b * b * (3 - 2 * b);
+          return { x: .70 - .38 * b, y: mouthY + .02 - .035 * b };
+        }
+      };
+      var p0 = intro.path(.0); prev.x = p0.x; prev.y = p0.y; last = performance.now();
+      request();
     }
 
-    function renderFrame(delta, elapsed, painting) {
-      renderMask(delta, elapsed, painting);
-      display.uniforms.uTime.value = elapsed;
-      renderer.render(displayScene, camera);
+    function setup(baseImg, revImg) {
+      gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+      if (!gl) throw new Error('no webgl');
+      minmax = gl.getExtension('EXT_blend_minmax');
+      P.update = program(UPDATE, ['uSim', 'uTexel', 'uDt', 'uTime']);
+      P.splat = program(SPLAT, ['uPos', 'uDir', 'uSig', 'uAsp', 'uStrength']);
+      P.draw = program(DRAW, ['uBase', 'uReveal', 'uSim', 'uRes', 'uImg', 'uScale', 'uOff', 'uSimTexel', 'uPaper', 'uTime']);
+      P.paper = hex(o.paper);
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      imgW = baseImg.naturalWidth; imgH = baseImg.naturalHeight;
+      baseTex = imageTexture(0, baseImg); revTex = imageTexture(1, revImg);
+      ready = true;
+      resize();
+      if (!reduce) {
+        bind();
+        if ('IntersectionObserver' in root) {
+          var io = new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) request(); });
+          io.observe(el); cleanup.push(function () { io.disconnect(); });
+        }
+        root.setTimeout(startIntro, 700);
+      }
+      if ('ResizeObserver' in root) { var ro = new ResizeObserver(resize); ro.observe(el); cleanup.push(function () { ro.disconnect(); }); }
+      else on(root, 'resize', resize);
     }
+
+    function load(src, cb) {
+      var im = new Image(); im.decoding = 'async';
+      im.onload = function () { cb(im); }; im.onerror = function () { fail('image failed: ' + src); };
+      im.src = src;
+    }
+    function fail(msg) { if (root.console) console.warn('[KimiFluidReveal] disabled:', msg); el.classList.add('kfr-failed'); }
+
+    var baseImg = null, revImg = null;
+    function maybeStart() {
+      if (!baseImg || !revImg || destroyed) return;
+      if (baseImg.naturalWidth !== revImg.naturalWidth || baseImg.naturalHeight !== revImg.naturalHeight) { fail('base and reveal must have identical pixel size'); return; }
+      try { setup(baseImg, revImg); } catch (err) { fail(err.message || err); }
+    }
+    load(o.base, function (im) { baseImg = im; maybeStart(); });
+    load(o.reveal, function (im) { revImg = im; maybeStart(); });
 
     return {
-      renderer,
-      simulation,
-      display,
-      resize,
-      renderFrame,
-      dispose() {
-        geometry.dispose();
-        simulation.dispose();
-        display.dispose();
-        targets.forEach(target => target.dispose());
-        renderer.dispose();
+      destroy: function () {
+        destroyed = true; cleanup.forEach(function (f) { f(); });
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        el.classList.remove('kfr-ready');
       },
+      canvas: canvas
     };
   }
 
-  let engine = null;
-
-  function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, value));
+  function auto() {
+    var list = document.querySelectorAll('[data-kimi-reveal]');
+    for (var i = 0; i < list.length; i++) init(list[i]);
   }
-
-  function setPointerFromEvent(event, snap = false) {
-    const rect = frame.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const x = clamp((event.clientX - rect.left) / rect.width, 0, 1);
-    const y = 1 - clamp((event.clientY - rect.top) / rect.height, 0, 1);
-    targetPointer.set(x, y);
-    if (snap) {
-      pointer.copy(targetPointer);
-      previousPointer.copy(targetPointer);
-    }
-    state.pointerType = event.pointerType || 'mouse';
-    state.lastMove = performance.now();
-    state.fadeUntil = state.lastMove + 2400;
-    wake();
-  }
-
-  function onPointerEnter(event) {
-    if (event.pointerType === 'touch') return;
-    state.demoDone = true;
-    state.inside = true;
-    setPointerFromEvent(event, true);
-  }
-
-  function onPointerMove(event) {
-    if (event.pointerType === 'touch' && !state.pointerDown) return;
-    state.demoDone = true;
-    state.inside = true;
-    setPointerFromEvent(event, false);
-  }
-
-  function onPointerDown(event) {
-    state.pointerDown = true;
-    state.inside = true;
-    state.demoDone = true;
-    setPointerFromEvent(event, true);
-    if (event.pointerType === 'touch') {
-      try { visual.setPointerCapture(event.pointerId); } catch (_) { /* optional */ }
-    }
-  }
-
-  function onPointerUp(event) {
-    state.pointerDown = false;
-    if (event.pointerType === 'touch') onPointerLeave();
-  }
-
-  function onPointerLeave() {
-    state.inside = false;
-    state.fadeUntil = performance.now() + 2400;
-    wake();
-  }
-
-  function wake() {
-    if (!state.ready || !state.visible || state.raf) return;
-    state.raf = requestAnimationFrame(tick);
-  }
-
-  function tick(now) {
-    state.raf = 0;
-    if (!state.ready || !state.visible) return;
-
-    const delta = Math.min(0.05, Math.max(0.001, (now - (state.lastFrame || now - 16.67)) / 1000));
-    state.lastFrame = now;
-    const elapsed = now / 1000;
-
-    let demoPainting = false;
-    if (!state.demoDone && state.demoStart && now >= state.demoStart) {
-      const progress = (now - state.demoStart) / 1050;
-      if (progress < 1) {
-        demoPainting = true;
-        previousPointer.copy(pointer);
-        targetPointer.set(-0.06 + progress * 1.12, 0.76 + Math.sin(progress * Math.PI * 2) * 0.009);
-        pointer.copy(targetPointer);
-      } else {
-        state.demoDone = true;
-        state.fadeUntil = now + 2300;
-      }
-    }
-
-    const oldX = pointer.x;
-    const oldY = pointer.y;
-    if (!demoPainting) {
-      previousPointer.set(oldX, oldY);
-      const easing = 1 - Math.exp(-delta * 24);
-      pointer.lerp(targetPointer, easing);
-    }
-    velocity.set((pointer.x - previousPointer.x) / Math.max(delta, 0.008),
-                 (pointer.y - previousPointer.y) / Math.max(delta, 0.008));
-    const speed = velocity.length();
-    if (speed > 3.5) velocity.multiplyScalar(3.5 / speed);
-
-    const pointerRecentlyMoved = now - state.lastMove < 140;
-    const painting = demoPainting || ((state.inside && pointerRecentlyMoved) || state.pointerDown);
-    engine.renderFrame(delta, elapsed, painting);
-
-    if (!frame.classList.contains('gl-ready')) frame.classList.add('gl-ready');
-    if (painting || pointerRecentlyMoved || now < state.fadeUntil || !state.demoDone) {
-      frame.classList.add('gl-live');
-      wake();
-    } else {
-      frame.classList.remove('gl-live');
-    }
-  }
-
-  async function start() {
-    try {
-      const baseUrl = photo.currentSrc || photo.src;
-      const [baseTexture, helmetTexture] = await Promise.all([
-        loadTexture(baseUrl),
-        loadTexture(revealUrl),
-      ]);
-      [baseTexture, helmetTexture].forEach(texture => {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        texture.generateMipmaps = false;
-      });
-
-      engine = buildRenderer(baseTexture, helmetTexture);
-      state.ready = true;
-      engine.resize();
-      frame.classList.add('gl-ready');
-      bindEvents();
-      state.demoStart = performance.now() + 700;
-      wake();
-    } catch (error) {
-      frame.classList.remove('gl-ready', 'gl-live');
-      if (window.console) console.warn('Three.js helmet reveal unavailable; using the static portrait.', error);
-    }
-  }
-
-  function bindEvents() {
-    visual.addEventListener('pointerenter', onPointerEnter, { passive: true });
-    visual.addEventListener('pointermove', onPointerMove, { passive: true });
-    visual.addEventListener('pointerdown', onPointerDown, { passive: true });
-    visual.addEventListener('pointerup', onPointerUp, { passive: true });
-    visual.addEventListener('pointerleave', onPointerLeave, { passive: true });
-    visual.addEventListener('pointercancel', onPointerLeave, { passive: true });
-
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(() => engine && engine.resize()).observe(frame);
-    } else {
-      window.addEventListener('resize', () => engine && engine.resize(), { passive: true });
-    }
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(entries => {
-        state.visible = entries[0].isIntersecting;
-        if (state.visible) wake();
-        else {
-          if (state.raf) cancelAnimationFrame(state.raf);
-          state.raf = 0;
-          frame.classList.remove('gl-live');
-        }
-      }, { threshold: 0.05 }).observe(frame);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        if (state.raf) cancelAnimationFrame(state.raf);
-        state.raf = 0;
-      } else wake();
-    });
-
-    canvas.addEventListener('webglcontextlost', event => {
-      event.preventDefault();
-      state.ready = false;
-      frame.classList.remove('gl-ready', 'gl-live');
-    });
-  }
-
-  if (photo.complete && photo.naturalWidth) start();
-  else photo.addEventListener('load', start, { once: true });
-
-  window.addEventListener('pagehide', () => {
-    if (state.raf) cancelAnimationFrame(state.raf);
-    if (engine) engine.dispose();
-  }, { once: true });
-})();
+  root.KimiFluidReveal = { init: init };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
+})(window);

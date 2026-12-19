@@ -433,10 +433,124 @@
       .hero-media { will-change: auto; }
     }
 
+  
+    /* Claude's aligned portrait pair + torn liquid helmet reveal */
+    .hero {
+      min-height: 650px;
+      height: 100svh;
+      max-height: none;
+      padding: 0;
+      background: var(--paper);
+      isolation: isolate;
+    }
+    .contours { display: none; }
+    .hero-visual {
+      position: absolute;
+      inset: 0;
+      right: auto;
+      bottom: auto;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      z-index: 1;
+      touch-action: pan-y;
+    }
+    .hero-visual:before { display: none; }
+    .hero-frame {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: none;
+    }
+    .hero-frame:after { display: none; }
+    .kfr-canvas {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .hero-frame.kfr-ready .kfr-canvas { opacity: 1; }
+    .hero-frame.kfr-failed .kfr-canvas { display: none; }
+    .kfr-fallback {
+      position: absolute;
+      z-index: 0;
+      left: 50%;
+      bottom: 0;
+      display: block;
+      width: auto;
+      height: 90%;
+      max-width: 135%;
+      transform: translateX(-50%);
+      object-fit: contain;
+      object-position: center bottom;
+      pointer-events: none;
+      user-select: none;
+    }
+    .hero-frame.kfr-ready .kfr-fallback { display: none; }
+    .hero-title {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+    .hero-topline {
+      z-index: 6;
+      top: 118px;
+      color: #4d554e;
+      pointer-events: none;
+    }
+    .hero-copy, .scroll-cue { display: none; }
+    .cursor-note {
+      z-index: 6;
+      left: 50%;
+      right: auto;
+      bottom: 26px;
+      max-width: calc(100% - 36px);
+      transform: translateX(-50%);
+      text-align: center;
+      color: #626a62;
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-shadow: 0 1px 3px rgba(242,241,234,.7);
+    }
+    .cursor-note .note-touch { display: none; }
+    @media (pointer: coarse) {
+      .cursor-note .note-fine { display: none; }
+      .cursor-note .note-touch { display: inline; }
+    }
+    @media (max-width: 850px) {
+      .hero { min-height: 640px; }
+      .hero-topline { top: 100px; }
+    }
+    @media (max-width: 560px) {
+      .hero { min-height: 620px; height: 92svh; }
+      .hero-topline {
+        top: 88px;
+        font-size: 7px;
+        letter-spacing: .12em;
+      }
+      .hero-topline span:last-child { text-align: right; }
+      .kfr-fallback { height: 82%; max-width: 150%; }
+      .cursor-note { bottom: 18px; font-size: 7px; letter-spacing: .14em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .kfr-canvas { display: none; }
+      .hero-frame.kfr-ready .kfr-fallback { display: block; }
+    }
+
   </style>
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
-  </script>
 </head>
 <body>
   <a class="skip-link" href="#on-track">Skip to content</a>
@@ -486,15 +600,22 @@
         <span class="status"><i class="status-dot"></i> Mercedes-AMG PETRONAS</span>
         <span>2026 SEASON / DRIVER #12</span>
       </div>
-      <h1 class="hero-title"><span class="hero-anim">Kimi</span> <span class="second hero-anim">Antonelli</span></h1>
+      <h1 class="hero-title">Kimi Antonelli</h1>
       <div class="hero-visual" id="heroVisual">
-        <div class="hero-frame hero-anim" id="heroFrame">
-          <div class="hero-media" id="heroMedia"><div class="hero-zoom">
-            <img class="hero-photo" id="heroPhoto" src="assets/kimi-portrait.webp" width="619" height="900" alt="Kimi Antonelli looking directly toward the camera in black Mercedes racewear" fetchpriority="high" decoding="async">
-            <canvas class="hero-canvas" id="heroCanvas" data-reveal="assets/kimi-helmet-2026.webp" aria-hidden="true"></canvas>
-          </div></div>
-          <div class="hero-tag"><strong>#12</strong><span>Andrea Kimi Antonelli</span></div>
-          <div class="cursor-note" aria-hidden="true"><span class="note-fine">Sweep across Kimi to reveal the 2026 helmet</span><span class="note-touch">Drag across Kimi to reveal the 2026 helmet</span></div>
+        <div class="hero-frame hero-anim" id="heroFrame"
+             data-kimi-reveal
+             data-base="assets/kimi-straight.webp"
+             data-reveal="assets/kimi-helmet-on.webp"
+             data-paper="#f2f1ea"
+             role="group"
+             aria-label="Kimi Antonelli portrait. Move the pointer or drag across the image to reveal his 2026 helmet.">
+          <img class="kfr-fallback" src="assets/kimi-straight.webp" width="768" height="720"
+               alt="Kimi Antonelli facing the camera in black Mercedes racewear"
+               fetchpriority="high" decoding="async">
+          <div class="cursor-note" aria-hidden="true">
+            <span class="note-fine">Move your cursor across the portrait</span>
+            <span class="note-touch">Drag across the portrait</span>
+          </div>
         </div>
       </div>
       <div class="hero-copy hero-anim">
@@ -611,7 +732,7 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script type="module" src="js/hero-interaction.js"></script>
+  <script src="js/hero-interaction.js"></script>
   <script>
     (function () {
       'use strict';
@@ -750,7 +871,6 @@
         tl.fromTo('.hero-topline', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: .8, clearProps: 'transform' }, .15)
           .fromTo('.hero-title span', { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, stagger: .14, ease: 'power4.out', clearProps: 'transform' }, .25)
           .fromTo('.hero-frame', { clipPath: 'inset(100% 0% 0% 0%)', opacity: 1 }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power4.inOut', clearProps: 'clipPath' }, .4)
-          .fromTo('.hero-zoom', { scale: 1.18 }, { scale: 1, duration: 1.8, ease: 'power3.out', clearProps: 'scale' }, .4)
           
           .fromTo('.hero-copy', { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: .8, clearProps: 'transform' }, .85);
         heroReady();

@@ -104,3 +104,7 @@ Keep explanations beginner-friendly. The repository owner prefers clear, practic
 - Keep the static image visible when Three.js, the CDN, WebGL2, or shader setup is unavailable. Honor reduced motion, pause when hidden/offscreen, and preserve touch drag/vertical scroll behavior.
 - Three.js is pinned by an import map in `index.html`; the interaction file is loaded as `type=module`.
 - Browser-level visual/shader testing must be reported honestly; a passing JavaScript syntax check alone does not verify the rendered effect.
+
+
+## Latest integration note (19 Dec 2026)
+The hero in the existing repository page uses `data-kimi-reveal` on `.hero-frame`, with the 768×720 transparent `kimi-straight.webp` / `kimi-helmet-on.webp` matched pair. This integrates the effect from the supplied ZIP without replacing the site's full-page `index.html`. The three 7,500-byte legacy image files in main were restored from the separate original Kimi image asset pack. Keep the older gallery and Off Track sections intact.
