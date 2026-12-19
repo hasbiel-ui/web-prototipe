@@ -95,7 +95,7 @@
     'vec4 revealSubject(vec2 px){',
     '  vec2 uv=subjectUv(px);',
     '  if(uv.x<0.||uv.x>1.||uv.y<0.) return vec4(0.);',
-    '  // Let the crown extend into the portrait's top margin before clipping the fitted sample.',
+    '  // Let the crown extend into the top portrait margin before clipping the fitted sample.',
     '  float fit=smoothstep(.285,.335,uv.y);',
     '  vec2 anchor=vec2(.50,.30);',
     '  vec2 fitted=anchor+(uv-anchor)*vec2(1.12,.88);',
