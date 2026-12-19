@@ -1,40 +1,38 @@
 # Kimi Antonelli — Interactive Fan Concept
 
-An unofficial, one-page motorsport fan concept built around Kimi Antonelli. The site uses a cinematic editorial layout, oversized condensed type and a pointer-reactive helmet reveal inspired by the interaction quality of premium driver websites. It is not affiliated with Formula 1 or Mercedes-AMG.
+An unofficial motorsport fan concept for Kimi Antonelli. This branch preserves the existing multi-section site and replaces only the hero reveal with the Claude-supplied aligned-pair fluid helmet effect.
 
-## Run locally
+## Hero interaction
 
-Run a static server from the repository root, for example `python -m http.server 8000`, then open `http://localhost:8000`. No build step or package installation is needed. A local server is recommended because browsers may restrict image loading from `file://` URLs.
+- assets/kimi-straight.webp — transparent, direct-facing Kimi portrait without a helmet.
+- assets/kimi-helmet-on.webp — same portrait and framing with the 2026 helmet composited onto Kimi.
+- js/hero-interaction.js — standalone WebGL1 / GLSL trail renderer; no Three.js, bundler or JavaScript dependency.
 
-## Main sections
+Both reveal images are RGBA WebP with matching 768×720 dimensions and identical framing. The shader paints thin, tapered, near-horizontal ribbons into a ping-pong simulation texture. The ribbons advect and fade; inside them, the helmet-on portrait appears with subtle liquid refraction. An automatic two-stroke intro demonstrates the animation; mouse movement and touch drag paint the trail.
 
-- Hero: direct-facing Kimi portrait with a pointer-painted helmet reveal.
-- Story: concise editorial introduction.
-- On Track: portrait card and driver-number information panel.
-- Off Track: supporting portrait and editorial copy.
-- Helmet: interactive 2026 helmet display and accessible detail modal.
-- Footer: official links and fan-concept disclaimer.
+## Uploaded image files
 
-## Three.js helmet reveal
+All five required images are present on the feature branch under assets/:
+- kimi-portrait.webp — supporting portrait.
+- kimi-offtrack.webp — Off Track portrait.
+- kimi-helmet-2026.webp — 2026 helmet gallery image.
+- kimi-straight.webp — transparent base portrait for the hero reveal.
+- kimi-helmet-on.webp — matching transparent portrait with the helmet composited.
 
-The hero loads Three.js `0.187.0` as a pinned ES module from jsDelivr. `js/hero-interaction.js` uses GLSL shader materials and two ping-pong render targets to create a decaying, advected mouse-trail mask. The trail is a frayed horizontal ribbon that reveals the 2026 helmet texture over Kimi's direct-facing portrait, with liquid displacement and a restrained coloured edge.
+The uploaded Git blob SHAs were checked against the prepared source files. The two hero reveal images are RGBA WebP files with matching 768×720 dimensions and framing.
 
-The helmet is a reveal texture, not a separate floating sticker. The helmet layer is masked to its silhouette, so the surrounding white image background does not appear.
+## Fallbacks and performance
 
-## Interactions and fallbacks
+- The direct-facing portrait remains visible if images fail to load or WebGL initialization fails.
+- Reduced-motion preference skips the animation.
+- Rendering pauses when the hero is off-screen or the browser tab is hidden.
+- The render loop stops once the fluid trail and parallax settle.
+- Run locally with a static server (for example: python -m http.server 8000); do not open the page with file://.
 
-- A short automatic intro sweep demonstrates the effect when the hero first appears.
-- Mouse movement paints and extends the trail; it fades naturally after the pointer leaves.
-- Touch input paints while the user drags; vertical scrolling remains available.
-- `prefers-reduced-motion`, missing Three.js/CDN access, WebGL failure, and context loss leave the normal portrait visible.
-- The renderer pauses when the hero is outside the viewport or the browser tab is hidden.
+## Existing site sections
 
-## Assets
+The Story, On Track, Off Track, 2026 Helmet gallery, navigation/menu, modal and fan-concept disclaimer remain in the repository's original full-page HTML. The standalone index.html from Claude's ZIP is a demo and must not replace the repository root page.
 
-Images are stored locally in `assets/`. Keep filenames and letter casing exact. Confirm image usage rights before public release.
+## GitHub Pages
 
-## Publish with GitHub Pages
-
-In **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/(root)`, then save. GitHub Pages publishes the root `index.html` without a separate build command.
-
-Expected address: https://hasbiel-ui.github.io/web-prototipe/
+After the feature branch is merged, the site remains at https://hasbiel-ui.github.io/web-prototipe/

@@ -1,106 +1,64 @@
 # CLAUDE.md — Kimi Antonelli Website
 
-## Project purpose
-Build and maintain a premium, cinematic, interactive one-page fan concept for Andrea Kimi Antonelli:
-https://github.com/hasbiel-ui/web-prototipe
+## Project
+Maintain the existing multi-section fan concept in hasbiel-ui/web-prototipe. It is unofficial and is not affiliated with Mercedes-AMG PETRONAS or Formula 1.
 
-This is an unofficial fan-made concept, not an official Mercedes-AMG PETRONAS or Formula 1 website. The design may take interaction inspiration from https://landonorris.framer.website/, but must not copy its source code, exact branding, layout, text, or assets.
+The design may take interaction inspiration from https://landonorris.framer.website/ only as a behavior reference. Do not copy its source code, logo, exact styling, text, or assets.
 
 ## Read before editing
-1. Read this file.
-2. Read `CLAUDE_BRIEF.md` for the fuller design handoff.
-3. Read `assets/README.md` for the exact current image inventory.
-4. Inspect the current `index.html` and relevant asset dimensions before making changes.
+1. This file.
+2. CLAUDE_BRIEF.md.
+3. assets/README.md.
+4. The repository's current index.html, hero script and asset dimensions.
 
-This file records the latest project instructions. If an older statement in `CLAUDE_BRIEF.md` conflicts with this file or with a newer direct user request, follow the newer instruction.
+## Site architecture
+- Root index.html is the complete, multi-section site. Do not replace it with the standalone demo index.html from Claude's kimi-fluid-reveal.zip.
+- js/hero-interaction.js contains the custom WebGL1/GLSL reveal engine.
+- The hero integration and all required image assets are committed to feature branch feature/claude-matched-helmet-reveal and included in PR #2. After merge, this implementation becomes part of main.
+- No Three.js, bundler, package manager, build step, API key or server-side code is required.
+- GitHub Pages target remains branch main, folder /(root): https://hasbiel-ui.github.io/web-prototipe/
 
-## Current technical setup
-- Entry point: `index.html` at repository root.
-- Architecture: one-page HTML/CSS in `index.html`; the hero effect is an ES module in `js/hero-interaction.js` using Three.js 0.187.0.
-- No build step, package manager, Node build requirement, or server-side code. Three.js is loaded as a pinned browser ES module from jsDelivr.
-- Hosting target: GitHub Pages, branch `main`, folder `/(root)`.
-- Static-site marker: `.nojekyll`.
-- Keep the site compatible with the existing GitHub Pages URL:
-  https://hasbiel-ui.github.io/web-prototipe/
-- Do not change Pages settings, workflows, repository visibility, or deployment configuration unless the user explicitly asks or a demonstrated technical issue requires it.
+## Hero reveal specification
+The intended behavior is the visual treatment shown in the user's Lando Norris screenshot: a torn, tapered, nearly horizontal liquid ribbon moves across Kimi's face. Inside the stroke, reveal the same portrait with Kimi wearing his 2026 helmet. The trail should displace/refraction-distort slightly, follow pointer motion smoothly, and settle/fade after the pointer leaves. This is an original WebGL1/GLSL implementation, not Three.js.
 
-## Current assets
-The committed files in `assets/` are:
-- `assets/kimi-hero.webp` — Kimi in black Mercedes racewear, arms crossed.
-- `assets/kimi-portrait.webp` — front-facing portrait in black racewear.
-- `assets/kimi-offtrack.webp` — portrait in a white Mercedes team shirt.
-- `assets/kimi-helmet-2026.webp` — front-view 2026 helmet.
+The hero is wired through data-kimi-reveal on .hero-frame:
+- Base: assets/kimi-straight.webp
+- Reveal: assets/kimi-helmet-on.webp
 
-Use exact spelling, casing, and extensions. Do not reference files that do not exist. In particular, `kimi-helmet-2026.png` is not present. Do not replace supplied local images with random hotlinked images. Confirm usage rights before public release.
+These must remain transparent RGBA WebP files with exactly matching size and framing (768×720). The helmet-on image is already composited; do not replace it with a separate floating helmet sticker or try to reposition the helmet independently. The automatic two-stroke intro, paper contour texture, smoke reveal background, touch dragging, reduced-motion fallback and off-screen pause are part of the intended effect.
 
-## Latest creative direction from the user
-The user has clarified that the current cursor effect does not look like the interaction they intended.
+## Assets
+The feature branch contains all five verified image files:
+- assets/kimi-portrait.webp — full front-facing supporting portrait.
+- assets/kimi-offtrack.webp — full Off Track portrait.
+- assets/kimi-helmet-2026.webp — full front-view helmet for the gallery/modal.
+- assets/kimi-straight.webp — transparent direct-facing Kimi portrait without a helmet.
+- assets/kimi-helmet-on.webp — matching portrait with the 2026 helmet composited onto Kimi.
 
-The target is a striking, premium hero interaction inspired by the cursor-reactive image treatment on the Lando Norris reference:
-- Make Kimi the dominant hero subject.
-- The desired Kimi portrait should face straight toward the viewer, with both eyes looking directly into the camera.
-- The user wants a direct-to-camera Kimi image and a 2026 helmet. The current Claude update implements a portrait reveal through the liquid cursor mask and displays the helmet as a separate floating sticker and gallery asset; it does not yet place the helmet on Kimi's head. Do not claim that it does. A future helmet-on-head composite requires a properly aligned transparent portrait/helmet composite and should be treated as a separate design step.
-- The cursor interaction must be obvious and directly tied to the pointer location: a smooth liquid / lens / displacement-style image distortion or reveal that follows the cursor, responds naturally as it moves, and settles back when the pointer leaves.
-- The interaction should affect the Kimi hero image itself. A small decorative lens, generic parallax, a standalone floating helmet, a 3D product tilt, or a subtle filter that is barely noticeable is not an acceptable substitute.
-- Preserve image quality and face recognizability. Do not stretch or distort the entire page.
-- On touch devices, provide a graceful static or tap-triggered fallback; do not require a mouse.
-- Treat the Lando Norris site as a reference for interaction quality and feel only. Do not copy its code or visual identity.
+All five uploaded files were verified against the prepared source assets by their Git blob SHA. The reveal pair are RGBA WebP images with identical 768×720 framing. The three previously truncated files are replaced on this branch.
 
-If the required source assets for a believable helmet-on-head composite are missing, inspect the available assets first. Do not pretend that an unsuitable generated or precomposed image is a separate transparent layer. Explain the missing asset clearly and build the interaction so the correct image can be substituted later.
+The original asset archive and Claude's reveal ZIP are different packages. Preserve the full existing repository page and lower sections.
 
-## Preserve the existing site
-The current page already contains a cinematic intro, hero typography, pointer distortion logic, parallax, navigation/menu, scroll reveals, helmet showcase, and an accessible helmet modal. Inspect the implementation before changing it.
+## Preserve the site
+Keep the Story, On Track, Off Track, 2026 Helmet gallery/modal, navigation/menu, scroll reveals, keyboard behavior, accessible helmet modal, footer and fan-made disclaimer. Do not replace the full design with a generic template. Make focused changes only.
 
-Make incremental, focused improvements. Do not replace the page with a generic template or rewrite the whole file just to add one feature. Preserve existing sections and working interactions unless the requested change requires otherwise.
+## Engineering and accessibility
+- Keep paths and file casing exact.
+- Keep the static portrait fallback visible if image loading or WebGL fails.
+- Support mouse, touch-drag and vertical touch scrolling.
+- Respect prefers-reduced-motion.
+- Pause when the tab is hidden or the hero is off-screen; do not render continuously while idle.
+- Keep keyboard navigation, focus states, Escape handling and responsive layout intact.
+- Do not invent race results, statistics, biography claims or endorsements.
 
-## Engineering rules
-- Keep the site lightweight and dependency-free where practical.
-- Do not add a framework, bundler, server, API key, or paid service without explaining why and getting the user's agreement.
-- Keep HTML semantic and responsive; use meaningful alt text and accessible control labels.
-- Support keyboard navigation, visible focus, Escape to close overlays, and `prefers-reduced-motion`.
-- Use pointer effects only where hover/fine pointer is available; do not break touch scrolling.
-- Avoid horizontal overflow and layout shifts.
-- Keep local image paths exact and add sensible loading/error fallbacks.
-- Do not invent Kimi's race results, titles, statistics, biography details, or official endorsements.
-- Keep the fan-made disclaimer visible.
+## Verification before merge
+1. Check every local image path exists.
+2. Confirm all five image files are present; the uploaded Git blob SHAs match the prepared source files, and the reveal pair are RGBA WebP, 768×720.
+3. Run node --check js/hero-interaction.js.
+4. Test the hero in a real browser at desktop and mobile widths, with mouse, touch and reduced motion.
+5. Do not claim visual shader testing unless it was actually done.
 
-## Safe Git workflow
-- Work on a separate branch named `claude/<short-task-name>` when using a GitHub-connected coding session.
-- Do not push directly to `main` or overwrite another person's changes.
-- Prefer a pull request so the repository owner can review the diff before merging.
-- Before editing an existing file, inspect its current version. Keep changes scoped to the requested task.
-- Never add secrets, access tokens, private keys, or personal account information to the repository.
-
-## Verification required before claiming success
-At minimum:
-1. Check that every referenced local asset exists with exact casing.
-2. Check JavaScript syntax and browser-console errors where browser testing is available.
-3. Check desktop and mobile layouts, including roughly 360px, 390px, 768px, and 1440px widths.
-4. Test the cursor effect with a mouse and the fallback on touch / reduced-motion settings.
-5. State clearly what was actually tested. Do not claim visual/browser verification if only static code inspection was performed.
-
-## How to report work
-After each task, summarize:
-- Files changed.
-- What changed and why.
-- Tests actually run and their results.
-- Any limitations or follow-up assets needed.
-
-Keep explanations beginner-friendly. The repository owner prefers clear, practical instructions and does not want unnecessary technical complexity.
-
-## Current implementation update (18 Dec 2026)
-- `index.html` now contains the revised cinematic hero, navigation, responsive sections, helmet gallery and accessible modal.
-- `js/hero-interaction.js` implements a Three.js/WebGL2 ping-pong GLSL fluid mask: a mouse trail reveals `assets/kimi-helmet-2026.webp` over the direct-facing `assets/kimi-portrait.webp`, with a frayed horizontal ribbon, displacement and a fading tail.
-- The hero helmet sticker and gallery use the committed `assets/kimi-helmet-2026.webp` file. The 2025 archive tile was omitted because no archive image is currently committed.
-- Keep the project build-free and GitHub Pages compatible. Test from localhost or GitHub Pages; `file://` may not permit the WebGL image texture.
-- The current effect has passed static JavaScript syntax checking, but visual browser testing is still required before claiming it is fully verified.
-
-
-## Latest user-directed interaction (19 Dec 2026)
-- Prioritize the helmet reveal animation; do not redesign the overall UI in this task.
-- The hero base is the front-facing Kimi portrait (`assets/kimi-portrait.webp`). The helmet image (`assets/kimi-helmet-2026.webp`) is the shader reveal texture, not a separate floating sticker.
-- The effect is an original Three.js 0.187.0 / GLSL implementation inspired by the visible Lando Norris reference behavior. Do not copy its source, logo, assets, or exact brand styling.
-- The simulation uses ping-pong render targets, a frayed horizontal mouse-trail mask, fluid displacement, a helmet-silhouette mask, and a fading tail. The opening auto sweep demonstrates the interaction.
-- Keep the static image visible when Three.js, the CDN, WebGL2, or shader setup is unavailable. Honor reduced motion, pause when hidden/offscreen, and preserve touch drag/vertical scroll behavior.
-- Three.js is pinned by an import map in `index.html`; the interaction file is loaded as `type=module`.
-- Browser-level visual/shader testing must be reported honestly; a passing JavaScript syntax check alone does not verify the rendered effect.
+## Current status
+- The hero HTML, WebGL1/GLSL engine and documentation changes are committed to the feature branch and Draft PR #2.
+- All five required binary image files have been uploaded and verified on the feature branch.
+- Browser-level visual verification has not yet been performed; do not claim the shader has been visually tested.
