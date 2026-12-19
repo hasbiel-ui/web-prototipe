@@ -14,7 +14,7 @@ The design may take interaction inspiration from https://landonorris.framer.webs
 ## Site architecture
 - Root index.html is the complete, multi-section site. Do not replace it with the standalone demo index.html from Claude's kimi-fluid-reveal.zip.
 - js/hero-interaction.js contains the custom WebGL1/GLSL reveal engine.
-- The current hero integration is on branch feature/claude-matched-helmet-reveal and is tracked in Draft PR #2. It is not yet live on main.
+- The hero integration and all required image assets are committed to feature branch feature/claude-matched-helmet-reveal and included in PR #2. After merge, this implementation becomes part of main.
 - No Three.js, bundler, package manager, build step, API key or server-side code is required.
 - GitHub Pages target remains branch main, folder /(root): https://hasbiel-ui.github.io/web-prototipe/
 
@@ -27,15 +27,17 @@ The hero is wired through data-kimi-reveal on .hero-frame:
 
 These must remain transparent RGBA WebP files with exactly matching size and framing (768×720). The helmet-on image is already composited; do not replace it with a separate floating helmet sticker or try to reposition the helmet independently. The automatic two-stroke intro, paper contour texture, smoke reveal background, touch dragging, reduced-motion fallback and off-screen pause are part of the intended effect.
 
-## Assets and current blocker
-The existing main branch has three damaged WebP assets, each exactly 7,500 bytes:
-- assets/kimi-portrait.webp
-- assets/kimi-offtrack.webp
-- assets/kimi-helmet-2026.webp
+## Assets
+The feature branch contains all five verified image files:
+- assets/kimi-portrait.webp — full front-facing supporting portrait.
+- assets/kimi-offtrack.webp — full Off Track portrait.
+- assets/kimi-helmet-2026.webp — full front-view helmet for the gallery/modal.
+- assets/kimi-straight.webp — transparent direct-facing Kimi portrait without a helmet.
+- assets/kimi-helmet-on.webp — matching portrait with the 2026 helmet composited onto Kimi.
 
-A separate, verified asset ZIP has been prepared for the feature branch. It contains complete replacements for those three files plus the new matched pair (kimi-straight.webp and kimi-helmet-on.webp). Those five binary files are still pending upload to assets/ on the feature branch. Do not merge Draft PR #2 until they are present and verified.
+All five uploaded files were verified against the prepared source assets by their Git blob SHA. The reveal pair are RGBA WebP images with identical 768×720 framing. The three previously truncated files are replaced on this branch.
 
-The original asset archive and Claude's reveal ZIP are different packages. The Claude ZIP contains the standalone demo and the matched pair, not the three legacy supporting images. Preserve the full existing repository page and lower sections.
+The original asset archive and Claude's reveal ZIP are different packages. Preserve the full existing repository page and lower sections.
 
 ## Preserve the site
 Keep the Story, On Track, Off Track, 2026 Helmet gallery/modal, navigation/menu, scroll reveals, keyboard behavior, accessible helmet modal, footer and fan-made disclaimer. Do not replace the full design with a generic template. Make focused changes only.
@@ -51,12 +53,12 @@ Keep the Story, On Track, Off Track, 2026 Helmet gallery/modal, navigation/menu,
 
 ## Verification before merge
 1. Check every local image path exists.
-2. Verify the five pending asset files: no 7,500-byte truncations; the reveal pair must both be RGBA WebP, 768×720.
+2. Confirm all five image files are present; the uploaded Git blob SHAs match the prepared source files, and the reveal pair are RGBA WebP, 768×720.
 3. Run node --check js/hero-interaction.js.
 4. Test the hero in a real browser at desktop and mobile widths, with mouse, touch and reduced motion.
 5. Do not claim visual shader testing unless it was actually done.
 
 ## Current status
 - The hero HTML, WebGL1/GLSL engine and documentation changes are committed to the feature branch and Draft PR #2.
-- The five binary asset files are still pending upload. The PR must not be merged before that upload.
-- Browser-level visual verification has not yet been performed.
+- All five required binary image files have been uploaded and verified on the feature branch.
+- Browser-level visual verification has not yet been performed; do not claim the shader has been visually tested.
