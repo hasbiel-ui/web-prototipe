@@ -95,6 +95,13 @@
     'vec4 revealSubject(vec2 px){',
     '  vec2 uv=subjectUv(px);',
     '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);',
+    '  // Scale the helmet as one shape; fade the transform before the shoulders.',
+    '  float fit=1.0-smoothstep(.70,.82,uv.y);',
+    '  vec2 anchor=vec2(.50,.57);',
+    '  vec2 fitted=anchor+(uv-anchor)*1.16;',
+    '  fitted.x+=.006;',
+    '  uv=mix(uv,fitted,fit);',
+    '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);',
     '  return texture2D(uReveal,uv)*subjectEdge(uv);}',
     'void main(){',
     '  float asp=uRes.x/uRes.y;',
@@ -105,7 +112,7 @@
     '  vec2 px=vUv*uRes-g*uRes.y*.035;',                        // liquid refraction along the ribbon edge
     '  vec4 b=baseSubject(px); vec4 r=revealSubject(px);',
     '  vec3 colB=b.rgb+paperBg(q)*(1.-b.a);',
-    '  vec3 colR=r.rgb+smokeBg(q)*(1.-r.a);',
+    '  vec3 colR=r.rgb+b.rgb*(1.-r.a)+smokeBg(q)*(1.-r.a)*(1.-b.a);',
     '  float edge=smoothstep(.30,.345,m);',                      // hard, clean slice edge
     '  vec3 col=mix(colB,colR,edge);',
     '  float inner=smoothstep(.30,.50,m);',
