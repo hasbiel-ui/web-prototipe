@@ -10,14 +10,16 @@ An unofficial motorsport fan concept for Kimi Antonelli. This branch preserves t
 
 Both reveal images are RGBA WebP with matching 768×720 dimensions and identical framing. The shader paints thin, tapered, near-horizontal ribbons into a ping-pong simulation texture. The ribbons advect and fade; inside them, the helmet-on portrait appears with subtle liquid refraction. An automatic two-stroke intro demonstrates the animation; mouse movement and touch drag paint the trail.
 
-## Required image files before merging this branch
+## Uploaded image files
 
-The existing main branch currently contains three damaged WebPs of exactly 7,500 bytes:
-- assets/kimi-portrait.webp
-- assets/kimi-offtrack.webp
-- assets/kimi-helmet-2026.webp
+All five required images are present on the feature branch under assets/:
+- kimi-portrait.webp — supporting portrait.
+- kimi-offtrack.webp — Off Track portrait.
+- kimi-helmet-2026.webp — 2026 helmet gallery image.
+- kimi-straight.webp — transparent base portrait for the hero reveal.
+- kimi-helmet-on.webp — matching transparent portrait with the helmet composited.
 
-A separate upload package contains complete replacements for those three files, plus the two matched hero reveal images. Upload all five files into assets/ on this feature branch before merging. Do not merge until the five files exist and have been checked.
+The uploaded Git blob SHAs were checked against the prepared source files. The two hero reveal images are RGBA WebP files with matching 768×720 dimensions and framing.
 
 ## Fallbacks and performance
 
