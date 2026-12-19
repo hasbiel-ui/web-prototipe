@@ -95,6 +95,13 @@
     'vec4 revealSubject(vec2 px){',
     '  vec2 uv=subjectUv(px);',
     '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);',
+    '  // Fit the helmet to Kimi\'s head without resizing the body layer.',
+    '  float fit=smoothstep(.24,.43,uv.y);',
+    '  vec2 anchor=vec2(.50,.67);',
+    '  vec2 fitted=anchor+(uv-anchor)*vec2(1.12,1.08);',
+    '  fitted.x+=.008*fit;',
+    '  uv=mix(uv,fitted,fit);',
+    '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);',
     '  return texture2D(uReveal,uv)*subjectEdge(uv);}',
     'void main(){',
     '  float asp=uRes.x/uRes.y;',
@@ -105,7 +112,7 @@
     '  vec2 px=vUv*uRes-g*uRes.y*.035;',                        // liquid refraction along the ribbon edge
     '  vec4 b=baseSubject(px); vec4 r=revealSubject(px);',
     '  vec3 colB=b.rgb+paperBg(q)*(1.-b.a);',
-    '  vec3 colR=r.rgb+smokeBg(q)*(1.-r.a);',
+    '  vec3 colR=r.rgb+b.rgb*(1.-r.a)+smokeBg(q)*(1.-r.a)*(1.-b.a);',
     '  float edge=smoothstep(.30,.345,m);',                      // hard, clean slice edge
     '  vec3 col=mix(colB,colR,edge);',
     '  float inner=smoothstep(.30,.50,m);',
