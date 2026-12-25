@@ -94,6 +94,9 @@
     '  return texture2D(uBase,uv)*subjectEdge(uv);}',
     'vec4 revealSubject(vec2 px){',
     '  vec2 uv=subjectUv(px);',
+    // Narrow the helmet around its centre while keeping the lower rim anchored to the neck.
+    '  float widthFit=mix(1.0,.92,smoothstep(.333,.438,uv.y));',
+    '  uv.x=.5+(uv.x-.5)/widthFit;',
     '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);',
     '  return texture2D(uReveal,uv)*subjectEdge(uv);}',
     'void main(){',
