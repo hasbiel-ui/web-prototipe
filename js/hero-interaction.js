@@ -98,7 +98,7 @@
     '  float widthFit=mix(1.0,.92,smoothstep(.333,.438,uv.y));',
     '  uv.x=.5+(uv.x-.5)/widthFit;',
     '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);',
-    '  return texture2D(uReveal,uv)*subjectEdge(uv);}'
+    '  return texture2D(uReveal,uv)*subjectEdge(uv);}',
     'void main(){',
     '  float asp=uRes.x/uRes.y;',
     '  vec2 q=vec2(vUv.x*asp,vUv.y);',
